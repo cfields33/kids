@@ -1,0 +1,1913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Name That State! - 3rd Grade Map Game</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ocean-bg: #82D4D6;
+      --ocean-wave: #67BFC2;
+      --ocean-label: #0F4C50;
+      --app-bg: #F0F9FA;
+      --card-bg: #FFFFFF;
+      --ink-dark: #1E293B;
+      --ink-muted: #475569;
+      --border-soft: #CDE8EB;
+      --accent-teal: #0D9488;
+      --accent-teal-dark: #0F766E;
+      --accent-indigo: #4F46E5;
+      --accent-indigo-dark: #4338CA;
+      --accent-amber: #F59E0B;
+      --accent-emerald: #10B981;
+      --accent-rose: #E11D48;
+
+      /* Reference Map State Colors */
+      --mint-green: #A3EC7A;
+      --aqua-cyan: #86F7FF;
+      --soft-purple: #C59BD9;
+      --warm-peach: #F7AD7B;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Nunito', 'Trebuchet MS', system-ui, -apple-system, sans-serif;
+      background-color: var(--app-bg);
+      color: var(--ink-dark);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+
+    h1, h2, .font-display {
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+    }
+
+    /* Confetti Canvas */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 120;
+    }
+
+    /* Top Header */
+    .topbar {
+      background: #FFFFFF;
+      border-bottom: 3px solid var(--border-soft);
+      padding: 12px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 3px 12px rgba(15, 76, 80, 0.06);
+    }
+
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #14B8A6, #4F46E5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      font-size: 25px;
+      box-shadow: 0 4px 10px rgba(79, 70, 229, 0.25);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: clamp(1.3rem, 2.6vw, 1.75rem);
+      font-weight: 700;
+      color: var(--ink-dark);
+      line-height: 1.1;
+      letter-spacing: 0.01em;
+    }
+
+    .brand p {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .sound-btn {
+      min-height: 46px;
+      padding: 8px 16px;
+      border-radius: 15px;
+      border: 2px solid #CBD5E1;
+      background: #F8FAFC;
+      color: var(--ink-dark);
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.15s ease;
+    }
+
+    .sound-btn:hover {
+      background: #E2E8F0;
+    }
+
+    /* Mode Switcher Sub-bar */
+    .subbar {
+      background: #E5F5F7;
+      border-bottom: 2px solid #CBE8EC;
+      padding: 10px 16px;
+    }
+
+    .subbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .pill-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .group-label {
+      font-size: 0.85rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      margin-right: 2px;
+    }
+
+    .toggle-pill {
+      min-height: 46px;
+      padding: 8px 16px;
+      border-radius: 16px;
+      border: 3px solid #CBD5E1;
+      background: #FFFFFF;
+      color: var(--ink-dark);
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.15s ease;
+    }
+
+    .toggle-pill:hover {
+      border-color: var(--accent-teal);
+      background: #F0FDFA;
+    }
+
+    .toggle-pill.active-teal {
+      background: var(--accent-teal);
+      border-color: var(--accent-teal-dark);
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(13, 148, 136, 0.25);
+    }
+
+    .toggle-pill.active-indigo {
+      background: var(--accent-indigo);
+      border-color: var(--accent-indigo-dark);
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(79, 70, 229, 0.25);
+    }
+
+    /* Main Workspace Grid */
+    .workspace {
+      max-width: 1240px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 20px;
+      align-items: start;
+      flex: 1;
+    }
+
+    @media (max-width: 960px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Left Visual Display Card (Map View OR Single Shape View) */
+    .visual-card {
+      background: var(--ocean-bg);
+      border-radius: 28px;
+      border: 5px solid #FFFFFF;
+      box-shadow: 0 10px 26px rgba(15, 76, 80, 0.15);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .visual-toolbar {
+      background: rgba(255, 255, 255, 0.94);
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 2px solid rgba(30, 41, 59, 0.08);
+    }
+
+    .round-counter {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--ink-dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .round-badge {
+      background: #E0E7FF;
+      color: #3730A3;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 900;
+    }
+
+    .neighbors-toggle-btn {
+      min-height: 42px;
+      padding: 6px 14px;
+      border-radius: 14px;
+      border: 2px solid #99F6E4;
+      background: #F0FDFA;
+      color: #0F766E;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.14s ease;
+    }
+
+    .neighbors-toggle-btn:hover {
+      background: #CCFBF1;
+    }
+
+    .svg-stage {
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      min-height: 360px;
+    }
+
+    svg.game-svg {
+      width: 100%;
+      height: auto;
+      max-height: 67vh;
+      display: block;
+    }
+
+    /* SVG State Styling */
+    .state-poly {
+      stroke: var(--ink-dark);
+      stroke-width: 2.5;
+      stroke-linejoin: round;
+      stroke-linecap: round;
+      transition: opacity 0.25s ease, filter 0.2s ease, stroke-width 0.2s ease;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .state-dimmed {
+      opacity: 0.62;
+    }
+
+    .state-target-glow {
+      opacity: 1 !important;
+      stroke: #E11D48 !important;
+      stroke-width: 5.5 !important;
+      animation: targetBeacon 1.3s infinite ease-in-out;
+    }
+
+    @keyframes targetBeacon {
+      0%, 100% {
+        filter: brightness(1.03) drop-shadow(0 0 2px rgba(225, 29, 72, 0.35));
+      }
+      50% {
+        filter: brightness(1.14) drop-shadow(0 0 18px rgba(225, 29, 72, 0.95));
+      }
+    }
+
+    .state-solved {
+      opacity: 1 !important;
+      stroke: #0F172A !important;
+      stroke-width: 2.8 !important;
+    }
+
+    .state-celebrate-pop {
+      animation: popBounce 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popBounce {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+
+    .solved-label {
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+      font-weight: 700;
+      fill: #0F172A;
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+      letter-spacing: 0.02em;
+    }
+
+    .ocean-text {
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      fill: var(--ocean-label);
+      opacity: 0.8;
+      text-anchor: middle;
+      pointer-events: none;
+      letter-spacing: 0.05em;
+    }
+
+    /* Right Question & Answer Column */
+    .answer-column {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .question-card {
+      background: var(--card-bg);
+      border-radius: 28px;
+      border: 3px solid var(--border-soft);
+      padding: 20px;
+      box-shadow: 0 8px 22px rgba(15, 76, 80, 0.08);
+    }
+
+    .question-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .question-title {
+      font-size: clamp(1.35rem, 2.5vw, 1.7rem);
+      font-weight: 700;
+      color: var(--ink-dark);
+    }
+
+    .read-aloud-btn {
+      min-height: 46px;
+      padding: 8px 14px;
+      border-radius: 15px;
+      border: 2px solid #BFDBFE;
+      background: #EFF6FF;
+      color: #1D4ED8;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.14s ease;
+      flex-shrink: 0;
+    }
+
+    .read-aloud-btn:hover {
+      background: #DBEAFE;
+      transform: translateY(-1px);
+    }
+
+    .question-subtitle {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-top: 6px;
+    }
+
+    /* 4 Big Multiple Choice Buttons */
+    .choices-grid {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 480px) {
+      .choices-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .choice-card-btn {
+      min-height: 64px;
+      padding: 10px 12px;
+      border-radius: 18px;
+      border: 3px solid #CBD5E1;
+      background: #FFFFFF;
+      color: var(--ink-dark);
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+      font-size: 1.18rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 4px 0 #CBD5E1;
+      transition: all 0.14s ease;
+    }
+
+    .choice-card-btn:hover:not(:disabled) {
+      border-color: var(--accent-indigo);
+      background: #EEF2FF;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 #A5B4FC;
+    }
+
+    .choice-card-btn:active:not(:disabled) {
+      transform: translateY(1px);
+      box-shadow: 0 2px 0 #CBD5E1;
+    }
+
+    .choice-label-span {
+      flex: 1;
+      text-align: center;
+    }
+
+    .mini-speaker {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: #F1F5F9;
+      border: 1px solid #CBD5E1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+      transition: background-color 0.14s ease;
+    }
+
+    .mini-speaker:hover {
+      background: #DBEAFE;
+      border-color: #93C5FD;
+    }
+
+    .choice-card-btn.correct {
+      background: #10B981;
+      border-color: #059669;
+      color: #FFFFFF;
+      box-shadow: 0 4px 0 #059669;
+    }
+
+    .choice-card-btn.correct .mini-speaker {
+      background: rgba(255, 255, 255, 0.25);
+      border-color: transparent;
+      color: #FFFFFF;
+    }
+
+    .choice-card-btn.wrong {
+      background: #FFE4E6;
+      border-color: #FDA4AF;
+      color: #9F1239;
+      box-shadow: none;
+      opacity: 0.72;
+      cursor: not-allowed;
+    }
+
+    /* Type the Name (Spelling Practice) Container */
+    .type-box-area {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .type-input-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    @media (max-width: 460px) {
+      .type-input-row {
+        flex-direction: column;
+      }
+    }
+
+    .state-text-input {
+      flex: 1;
+      min-height: 58px;
+      padding: 12px 16px;
+      border-radius: 18px;
+      border: 3px solid #94A3B8;
+      background: #F8FAFC;
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: var(--ink-dark);
+      outline: none;
+      user-select: text;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .state-text-input:focus {
+      border-color: var(--accent-indigo);
+      background: #FFFFFF;
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.15);
+    }
+
+    .check-answer-btn {
+      min-height: 58px;
+      padding: 12px 24px;
+      border-radius: 18px;
+      border: none;
+      background: var(--accent-indigo);
+      color: #FFFFFF;
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--accent-indigo-dark);
+      transition: all 0.14s ease;
+    }
+
+    .check-answer-btn:hover {
+      background: var(--accent-indigo-dark);
+    }
+
+    .check-answer-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 var(--accent-indigo-dark);
+    }
+
+    .word-bank-toggle {
+      align-self: flex-start;
+      min-height: 40px;
+      padding: 6px 14px;
+      border-radius: 12px;
+      border: 2px solid #CBD5E1;
+      background: #F8FAFC;
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .word-bank-toggle:hover {
+      background: #E2E8F0;
+      color: var(--ink-dark);
+    }
+
+    .word-bank-box {
+      padding: 12px;
+      border-radius: 16px;
+      background: #F8FAFC;
+      border: 2px dashed #CBD5E1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .word-bank-chip {
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--ink-dark);
+      cursor: pointer;
+    }
+
+    .word-bank-chip:hover {
+      background: #EEF2FF;
+      border-color: var(--accent-indigo);
+    }
+
+    .word-bank-chip.used {
+      opacity: 0.45;
+      text-decoration: line-through;
+    }
+
+    /* Feedback Box */
+    .feedback-box {
+      margin-top: 16px;
+      min-height: 64px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: #F8FAFC;
+      border: 2px solid #E2E8F0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: #334155;
+      line-height: 1.38;
+    }
+
+    .feedback-box.success {
+      background: #DCFCE7;
+      border-color: #86EFAC;
+      color: #14532D;
+    }
+
+    .feedback-box.nudge {
+      background: #FEF3C7;
+      border-color: #FCD34D;
+      color: #78350F;
+    }
+
+    .feedback-box.hint {
+      background: #E0F2FE;
+      border-color: #7DD3FC;
+      color: #0C4A6E;
+    }
+
+    /* Bottom Action Buttons */
+    .bottom-actions {
+      margin-top: 16px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hint-btn {
+      flex: 1;
+      min-height: 52px;
+      padding: 10px 16px;
+      border-radius: 16px;
+      border: 2px solid #FCD34D;
+      background: #FEF3C7;
+      color: #92400E;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.14s ease;
+    }
+
+    .hint-btn:hover {
+      background: #FDE68A;
+    }
+
+    .restart-btn {
+      min-height: 52px;
+      padding: 10px 18px;
+      border-radius: 16px;
+      border: 2px solid #CBD5E1;
+      background: #F1F5F9;
+      color: #334155;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .restart-btn:hover {
+      background: #E2E8F0;
+    }
+
+    /* 12-Star Progress Card */
+    .stars-card {
+      background: #FFFFFF;
+      border-radius: 24px;
+      border: 3px solid var(--border-soft);
+      padding: 16px 18px;
+      box-shadow: 0 6px 16px rgba(15, 76, 80, 0.06);
+    }
+
+    .stars-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .stars-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--ink-dark);
+    }
+
+    .stars-count {
+      font-size: 1rem;
+      font-weight: 900;
+      color: #D97706;
+    }
+
+    .stars-row {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 5px;
+    }
+
+    .star-cell {
+      aspect-ratio: 1;
+      border-radius: 10px;
+      background: #F1F5F9;
+      border: 2px solid #E2E8F0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      color: #CBD5E1;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease;
+    }
+
+    .star-cell.earned {
+      background: #FEF3C7;
+      border-color: #F59E0B;
+      color: #F59E0B;
+      transform: scale(1.06);
+    }
+
+    /* End-of-Round Celebration Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 90;
+    }
+
+    .modal-card {
+      background: #FFFFFF;
+      border-radius: 32px;
+      border: 5px solid #FDE68A;
+      max-width: 470px;
+      width: 100%;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.28);
+    }
+
+    .modal-trophy {
+      font-size: 3.8rem;
+      line-height: 1;
+      margin-bottom: 10px;
+    }
+
+    .modal-card h2 {
+      font-size: 1.9rem;
+      font-weight: 700;
+      color: #0F172A;
+    }
+
+    .modal-card p {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: #475569;
+      margin-top: 8px;
+      line-height: 1.4;
+    }
+
+    .modal-actions {
+      margin-top: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-big-primary {
+      min-height: 54px;
+      padding: 12px 20px;
+      border-radius: 18px;
+      border: none;
+      background: linear-gradient(135deg, #0D9488, #4F46E5);
+      color: #FFFFFF;
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(13, 148, 136, 0.28);
+    }
+
+    .btn-big-primary:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-big-secondary {
+      min-height: 50px;
+      padding: 10px 18px;
+      border-radius: 16px;
+      border: 2px solid #FCD34D;
+      background: #FEF3C7;
+      color: #92400E;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-big-secondary:hover {
+      background: #FDE68A;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">🗺️</div>
+        <div>
+          <h1>Name That State!</h1>
+          <p>Look at the blank state and name which of the 12 Southeastern states it is!</p>
+        </div>
+      </div>
+
+      <div class="top-controls">
+        <button id="soundToggleBtn" type="button" class="sound-btn" aria-label="Toggle Sound Effects">
+          <span id="soundIcon">🔊</span>
+          <span id="soundLabel">Sound On</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- View Mode & Answer Style Switcher -->
+  <section class="subbar" aria-label="Game Settings">
+    <div class="subbar-inner">
+      <!-- View Toggle: Full Blank Map vs. Single State Shape -->
+      <div class="pill-group">
+        <span class="group-label">View:</span>
+        <button type="button" class="toggle-pill active-teal" data-view="map">
+          <span>🗺️</span>
+          <span>Full Blank Map</span>
+        </button>
+        <button type="button" class="toggle-pill" data-view="shape">
+          <span>🧩</span>
+          <span>Single State Shape</span>
+        </button>
+      </div>
+
+      <!-- Answer Style Toggle: 4 Big Choices vs. Type the Name -->
+      <div class="pill-group">
+        <span class="group-label">Answer:</span>
+        <button type="button" class="toggle-pill active-indigo" data-answer="choices">
+          <span>👆</span>
+          <span>4 Big Choices</span>
+        </button>
+        <button type="button" class="toggle-pill" data-answer="type">
+          <span>⌨️</span>
+          <span>Type the Name</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+    <!-- Left Column: Unlabeled Map OR Single Unlabeled State Shape -->
+    <section class="visual-card" aria-label="State Picture">
+      <div class="visual-toolbar">
+        <div class="round-counter">
+          <span>State</span>
+          <span id="questionCounterBadge" class="round-badge">1 of 12</span>
+        </div>
+
+        <!-- Neighbor Peek Toggle (Visible in Single State Shape Mode) -->
+        <button id="neighborsToggleBtn" type="button" class="neighbors-toggle-btn hidden">
+          <span id="neighborsIcon">👀</span>
+          <span id="neighborsText">Show Neighbor States</span>
+        </button>
+      </div>
+
+      <div class="svg-stage">
+        <!-- VIEW 1: Full Unlabeled 12-State Southeastern Map -->
+        <svg
+          id="fullMapSvg"
+          class="game-svg"
+          viewBox="0 0 880 820"
+          role="img"
+          aria-label="Blank map of the 12 Southeastern states with one state glowing red"
+        >
+          <rect x="0" y="0" width="880" height="820" fill="#82D4D6" />
+
+          <!-- Decorative Ocean Waves -->
+          <g stroke="#67BFC2" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.72">
+            <path d="M 380 658 Q 405 648 430 658 T 480 658" />
+            <path d="M 395 685 Q 420 675 445 685 T 495 685" />
+            <path d="M 675 516 Q 700 506 725 516 T 775 516" />
+            <path d="M 690 544 Q 715 534 740 544 T 790 544" />
+          </g>
+
+          <!-- Water Labels (Only non-state labels on map) -->
+          <text x="440" y="616" class="ocean-text" font-size="21">GULF OF</text>
+          <text x="440" y="641" class="ocean-text" font-size="21">MEXICO</text>
+
+          <text x="728" y="480" class="ocean-text" font-size="21">ATLANTIC</text>
+          <text x="728" y="505" class="ocean-text" font-size="21">OCEAN</text>
+
+          <!-- Blank State Shapes Layer -->
+          <g id="mapStatesLayer"></g>
+
+          <!-- Solved State Names Layer (Appears ONLY after student solves each state!) -->
+          <g id="mapSolvedLabelsLayer"></g>
+        </svg>
+
+        <!-- VIEW 2: Isolated Single Unlabeled State Shape (Flashcard Silhouette View) -->
+        <svg
+          id="singleShapeSvg"
+          class="game-svg hidden"
+          viewBox="0 0 500 440"
+          role="img"
+          aria-label="Single blank state shape"
+        >
+          <rect x="0" y="0" width="500" height="440" fill="#82D4D6" />
+          <g id="singleNeighborGhostLayer" opacity="0"></g>
+          <g id="singleTargetShapeLayer"></g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- Right Column: Question Prompt, Answers, Hints & Stars -->
+    <aside class="answer-column">
+      <div class="question-card">
+        <div class="question-top-row">
+          <h2 id="questionHeading" class="question-title">What state is glowing red?</h2>
+          <button id="readQuestionBtn" type="button" class="read-aloud-btn" aria-label="Read question aloud">
+            <span>🗣️</span>
+            <span>Read Aloud</span>
+          </button>
+        </div>
+        <p id="questionInstruction" class="question-subtitle">
+          Look closely at the blank state, then tap its name below!
+        </p>
+
+        <!-- ANSWER MODE A: 4 Big Choices -->
+        <div id="choicesContainer" class="choices-grid"></div>
+
+        <!-- ANSWER MODE B: Type the Name (Spelling Practice) -->
+        <form id="typeAnswerForm" class="type-box-area hidden" autocomplete="off">
+          <div class="type-input-row">
+            <input
+              id="stateNameInput"
+              type="text"
+              class="state-text-input"
+              placeholder="Type state name here..."
+              aria-label="Type the state name"
+            />
+            <button type="submit" class="check-answer-btn">Check</button>
+          </div>
+
+          <button id="toggleWordBankBtn" type="button" class="word-bank-toggle">
+            📋 Show Word Bank
+          </button>
+
+          <div id="wordBankBox" class="word-bank-box hidden"></div>
+        </form>
+
+        <!-- Encouraging Feedback Box -->
+        <div id="feedbackBox" class="feedback-box">
+          You can do it! Identify the glowing state.
+        </div>
+
+        <!-- Hint & Start Over Buttons -->
+        <div class="bottom-actions">
+          <button id="hintBtn" type="button" class="hint-btn">
+            <span>💡</span>
+            <span>Need a Hint?</span>
+          </button>
+          <button id="restartBtn" type="button" class="restart-btn">
+            <span>🔄</span>
+            <span>Start Over</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 12-Star Progress Tracker -->
+      <div class="stars-card">
+        <div class="stars-header">
+          <span class="stars-title">States Named This Round</span>
+          <span id="starsCountLabel" class="stars-count">0 / 12 ⭐</span>
+        </div>
+        <div id="starsRow" class="stars-row" aria-label="12 stars progress tracker"></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- End-of-Round Celebration Modal -->
+  <div id="celebrationModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-trophy" aria-hidden="true">🏆⭐⭐⭐🏆</div>
+      <h2 id="modalTitle">Super State Spotter!</h2>
+      <p id="modalSummaryText">
+        Hooray! You named all 12 Southeastern states!
+      </p>
+      <div class="modal-actions">
+        <button id="practiceMissedBtn" type="button" class="btn-big-secondary hidden">
+          🎯 Practice Missed States (<span id="missedCountSpan">0</span>)
+        </button>
+        <button id="playFullRoundBtn" type="button" class="btn-big-primary">
+          🔄 Play All 12 States Again
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // =========================================================================
+      // 1. 12 SOUTHEASTERN STATES DATA (Exact colors, geometry & 3rd-grade clues)
+      // =========================================================================
+      const STATES = [
+        {
+          id: 'arkansas',
+          name: 'Arkansas',
+          fill: '#A3EC7A', // Mint Green
+          clue: 'This mint green state is shaped like a big block on the top-left corner, right above Louisiana!',
+          clue2: 'It sits on the far left (west) side at the top and starts with the letter "A".',
+          path: 'M 64 252 L 266 252 L 268 273 L 287 273 L 281 286 L 269 306 L 262 325 L 252 346 L 243 367 L 234 388 L 222 414 L 222 440 L 84 440 L 84 404 L 72 404 L 72 345 L 64 252 Z',
+          labelPos: { x: 162, y: 344, size: 17 },
+          bbox: { x: 64, y: 252, w: 223, h: 188 }
+        },
+        {
+          id: 'louisiana',
+          name: 'Louisiana',
+          fill: '#C59BD9', // Soft Purple
+          clue: 'This purple state looks just like a boot at the bottom-left corner next to the Gulf of Mexico!',
+          clue2: 'It is right below Arkansas on the bottom-left corner and starts with the letter "L".',
+          path: 'M 71 440 L 191 440 L 194 453 L 187 466 L 195 478 L 190 492 L 199 505 L 193 522 L 183 542 L 175 562 L 241 562 L 249 575 L 265 572 L 278 584 L 293 590 L 298 604 L 286 610 L 274 600 L 259 606 L 244 598 L 224 603 L 204 594 L 181 598 L 154 592 L 122 590 L 96 584 L 82 574 L 91 552 L 88 525 L 77 498 L 71 440 Z',
+          labelPos: { x: 132, y: 508, size: 16 },
+          bbox: { x: 71, y: 440, w: 227, h: 170 }
+        },
+        {
+          id: 'kentucky',
+          name: 'Kentucky',
+          fill: '#86F7FF', // Aqua Cyan
+          clue: 'This aqua blue state has a bumpy top edge and sits right on top of long, thin Tennessee!',
+          clue2: 'It is near the top center of the map and starts with the letter "K".',
+          path: 'M 267 346 L 278 327 L 285 312 L 298 308 L 304 294 L 319 294 L 330 278 L 352 272 L 372 260 L 395 256 L 414 236 L 434 226 L 444 212 L 462 204 L 478 214 L 494 214 L 512 222 L 524 238 L 538 258 L 548 272 L 526 286 L 502 302 L 484 316 L 306 316 L 306 322 L 274 322 L 267 346 Z',
+          labelPos: { x: 422, y: 280, size: 17 },
+          bbox: { x: 267, y: 204, w: 281, h: 142 }
+        },
+        {
+          id: 'tennessee',
+          name: 'Tennessee',
+          fill: '#C59BD9', // Soft Purple
+          clue: 'This long, thin purple state stretches right across the middle of the map below Kentucky!',
+          clue2: 'It sits right in the middle of the map and starts with the letter "T".',
+          path: 'M 267 346 L 274 322 L 306 322 L 306 316 L 558 316 L 546 330 L 526 338 L 508 352 L 486 364 L 462 372 L 456 386 L 243 386 L 252 367 L 267 346 Z',
+          labelPos: { x: 392, y: 353, size: 17 },
+          bbox: { x: 243, y: 316, w: 315, h: 70 }
+        },
+        {
+          id: 'mississippi',
+          name: 'Mississippi',
+          fill: '#86F7FF', // Aqua Cyan
+          clue: 'This tall aqua blue state has a wiggly left border next to Arkansas and boot-shaped Louisiana!',
+          clue2: 'It sits between Louisiana and Alabama and starts with the letter "M".',
+          path: 'M 243 386 L 315 386 L 304 495 L 304 568 L 284 574 L 274 562 L 175 562 L 183 542 L 193 522 L 199 505 L 190 492 L 195 478 L 187 466 L 194 453 L 191 440 L 222 440 L 222 414 L 234 388 L 243 386 Z',
+          labelPos: { x: 251, y: 472, size: 15 },
+          bbox: { x: 175, y: 386, w: 140, h: 188 }
+        },
+        {
+          id: 'alabama',
+          name: 'Alabama',
+          fill: '#F7AD7B', // Warm Peach
+          clue: 'This tall peach-colored state stands right between Mississippi and Georgia!',
+          clue2: 'It is below Tennessee between two aqua states and starts with the letter "A".',
+          path: 'M 315 386 L 430 386 L 444 484 L 456 544 L 352 544 L 346 556 L 346 574 L 326 576 L 314 566 L 304 568 L 304 495 L 315 386 Z',
+          labelPos: { x: 374, y: 472, size: 16 },
+          bbox: { x: 304, y: 386, w: 152, h: 190 }
+        },
+        {
+          id: 'westvirginia',
+          name: 'West Virginia',
+          fill: '#F7AD7B', // Warm Peach
+          clue: 'This peach state has a tall skinny chimney pointing straight up at the very top of the map!',
+          clue2: 'It sits right above Virginia at the top-right and has two words starting with "W".',
+          path: 'M 612 96 L 616 96 L 618 148 L 668 148 L 668 164 L 688 160 L 704 152 L 722 150 L 742 156 L 756 168 L 742 182 L 726 172 L 716 184 L 708 206 L 692 222 L 672 232 L 656 248 L 638 264 L 624 282 L 604 294 L 584 296 L 566 284 L 548 272 L 538 258 L 524 238 L 512 222 L 522 206 L 538 202 L 552 188 L 568 186 L 578 168 L 594 166 L 604 148 L 612 96 Z',
+          labelPos: { x: 618, y: 205, size: 15 },
+          bbox: { x: 512, y: 96, w: 244, h: 200 }
+        },
+        {
+          id: 'virginia',
+          name: 'Virginia',
+          fill: '#A3EC7A', // Mint Green
+          clue: 'This mint green triangle state tucks right under West Virginia along the Atlantic Ocean!',
+          clue2: 'It sits right above North Carolina on the upper right coast and starts with "V".',
+          path: 'M 484 316 L 502 302 L 526 286 L 548 272 L 566 284 L 584 296 L 604 294 L 624 282 L 638 264 L 656 248 L 672 232 L 692 222 L 708 206 L 716 184 L 726 172 L 742 182 L 758 196 L 776 212 L 792 226 L 784 238 L 802 248 L 796 262 L 814 274 L 806 286 L 824 298 L 826 316 L 484 316 Z',
+          labelPos: { x: 696, y: 278, size: 17 },
+          bbox: { x: 484, y: 172, w: 342, h: 144 }
+        },
+        {
+          id: 'northcarolina',
+          name: 'North Carolina',
+          fill: '#F7AD7B', // Warm Peach
+          clue: 'This wide peach-colored state stretches out to the Atlantic Ocean right below Virginia!',
+          clue2: 'It sits directly north of South Carolina and has two words starting with "N".',
+          path: 'M 558 316 L 826 316 L 814 330 L 824 344 L 812 362 L 792 380 L 764 402 L 732 422 L 702 436 L 682 418 L 658 394 L 632 382 L 594 382 L 568 372 L 538 374 L 516 386 L 456 386 L 462 372 L 486 364 L 508 352 L 526 338 L 546 330 L 558 316 Z',
+          labelPos: { x: 668, y: 356, size: 15 },
+          bbox: { x: 456, y: 316, w: 370, h: 120 }
+        },
+        {
+          id: 'southcarolina',
+          name: 'South Carolina',
+          fill: '#C59BD9', // Soft Purple
+          clue: 'This purple state looks like a slice of pie tucked right underneath North Carolina!',
+          clue2: 'It sits on the Atlantic Ocean coast between North Carolina and Georgia and starts with "S".',
+          path: 'M 516 386 L 538 374 L 568 372 L 594 382 L 632 382 L 658 394 L 682 418 L 702 436 L 672 464 L 642 496 L 614 522 L 594 532 L 582 512 L 568 486 L 548 462 L 526 436 L 508 410 L 516 386 Z',
+          labelPos: { x: 608, y: 448, size: 15 },
+          bbox: { x: 508, y: 372, w: 194, h: 160 }
+        },
+        {
+          id: 'georgia',
+          name: 'Georgia',
+          fill: '#86F7FF', // Aqua Cyan
+          clue: 'This big aqua blue state sits right on top of Florida and next to Alabama!',
+          clue2: 'It sits between Alabama and South Carolina and starts with the letter "G".',
+          path: 'M 430 386 L 516 386 L 508 410 L 526 436 L 548 462 L 568 486 L 582 512 L 594 532 L 584 552 L 564 554 L 558 544 L 456 544 L 444 484 L 430 386 Z',
+          labelPos: { x: 504, y: 472, size: 17 },
+          bbox: { x: 430, y: 386, w: 164, h: 168 }
+        },
+        {
+          id: 'florida',
+          name: 'Florida',
+          fill: '#A3EC7A', // Mint Green
+          clue: 'This mint green state is a long peninsula sticking way down into the ocean at the bottom!',
+          clue2: 'It is at the very bottom-right between the Gulf of Mexico and Atlantic Ocean and starts with "F".',
+          path: 'M 346 556 L 352 544 L 558 544 L 564 554 L 584 552 L 596 588 L 614 632 L 632 678 L 638 716 L 630 748 L 612 768 L 594 772 L 584 756 L 574 732 L 558 706 L 546 672 L 542 636 L 528 608 L 506 592 L 478 584 L 448 572 L 418 568 L 386 574 L 354 574 L 346 556 Z',
+          labelPos: { x: 586, y: 678, size: 17 },
+          bbox: { x: 346, y: 544, w: 292, h: 228 }
+        }
+      ];
+
+      // =========================================================================
+      // 2. WEB AUDIO CHIMES & READ-ALOUD SPEECH
+      // =========================================================================
+      let soundEnabled = true;
+      let audioCtx = null;
+
+      function getAudioContext() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        return audioCtx;
+      }
+
+      function playChime(notes, duration = 0.16) {
+        if (!soundEnabled) return;
+        const ctx = getAudioContext();
+        if (!ctx) return;
+
+        notes.forEach((freq, i) => {
+          const t = ctx.currentTime + i * 0.085;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.exponentialRampToValueAtTime(0.16, t + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + duration + 0.02);
+        });
+      }
+
+      function playTapSound() {
+        playChime([523.25], 0.1);
+      }
+
+      function playCorrectSound() {
+        playChime([523.25, 659.25, 783.99], 0.22);
+      }
+
+      function playNudgeSound() {
+        playChime([329.63, 277.18], 0.15);
+      }
+
+      function playVictorySound() {
+        playChime([523.25, 659.25, 783.99, 1046.5], 0.3);
+      }
+
+      function speakText(text) {
+        if (!('speechSynthesis' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.rate = 0.94;
+          u.pitch = 1.06;
+          window.speechSynthesis.speak(u);
+        } catch (err) {
+          // Ignore if speech synthesis unavailable
+        }
+      }
+
+      // =========================================================================
+      // 3. CONFETTI PARTICLE CELEBRATION
+      // =========================================================================
+      const confettiCanvas = document.getElementById('confettiCanvas');
+      const cCtx = confettiCanvas.getContext('2d');
+      let particles = [];
+      let confettiFrame = null;
+
+      function resizeConfetti() {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resizeConfetti);
+      resizeConfetti();
+
+      function launchConfetti(count = 100) {
+        const colors = ['#A3EC7A', '#86F7FF', '#C59BD9', '#F7AD7B', '#FBBF24', '#38BDF8', '#E11D48'];
+        for (let i = 0; i < count; i++) {
+          particles.push({
+            x: Math.random() * confettiCanvas.width,
+            y: -20 - Math.random() * 140,
+            w: 9 + Math.random() * 7,
+            h: 6 + Math.random() * 6,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            vx: (Math.random() - 0.5) * 4.6,
+            vy: 2.5 + Math.random() * 4.2,
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.16
+          });
+        }
+        if (!confettiFrame) runConfettiLoop();
+      }
+
+      function runConfettiLoop() {
+        cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        particles.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vRot;
+          p.vy += 0.05;
+          cCtx.save();
+          cCtx.translate(p.x, p.y);
+          cCtx.rotate(p.rot);
+          cCtx.fillStyle = p.color;
+          cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          cCtx.restore();
+        });
+        particles = particles.filter((p) => p.y < confettiCanvas.height + 30);
+        if (particles.length > 0) {
+          confettiFrame = requestAnimationFrame(runConfettiLoop);
+        } else {
+          confettiFrame = null;
+        }
+      }
+
+      // =========================================================================
+      // 4. FORGIVING 3RD-GRADE SPELLING CHECKER (Levenshtein Edit Distance)
+      // =========================================================================
+      function normalizeAnswer(str) {
+        return str.toLowerCase().replace(/[^a-z]/g, '');
+      }
+
+      function levenshtein(a, b) {
+        const dp = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
+        for (let i = 0; i <= a.length; i++) dp[i][0] = i;
+        for (let j = 0; j <= b.length; j++) dp[0][j] = j;
+        for (let i = 1; i <= a.length; i++) {
+          for (let j = 1; j <= b.length; j++) {
+            const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+            dp[i][j] = Math.min(
+              dp[i - 1][j] + 1,
+              dp[i][j - 1] + 1,
+              dp[i - 1][j - 1] + cost
+            );
+          }
+        }
+        return dp[a.length][b.length];
+      }
+
+      // =========================================================================
+      // 5. GAME STATE & DOM REFERENCES
+      // =========================================================================
+      let viewMode = 'map';        // 'map' | 'shape'
+      let answerMode = 'choices';  // 'choices' | 'type'
+      let showNeighbors = false;
+      let showWordBank = false;
+
+      let queue = [];
+      let currentIdx = 0;
+      let solvedIds = new Set();
+      let missedIds = new Set();
+      let madeMistakeOnCurrent = false;
+      let hintLevel = 0;
+      let isTransitioning = false;
+
+      const fullMapSvg = document.getElementById('fullMapSvg');
+      const singleShapeSvg = document.getElementById('singleShapeSvg');
+      const mapStatesLayer = document.getElementById('mapStatesLayer');
+      const mapSolvedLabelsLayer = document.getElementById('mapSolvedLabelsLayer');
+      const singleNeighborGhostLayer = document.getElementById('singleNeighborGhostLayer');
+      const singleTargetShapeLayer = document.getElementById('singleTargetShapeLayer');
+
+      const questionCounterBadge = document.getElementById('questionCounterBadge');
+      const neighborsToggleBtn = document.getElementById('neighborsToggleBtn');
+      const questionHeading = document.getElementById('questionHeading');
+      const questionInstruction = document.getElementById('questionInstruction');
+      const choicesContainer = document.getElementById('choicesContainer');
+      const typeAnswerForm = document.getElementById('typeAnswerForm');
+      const stateNameInput = document.getElementById('stateNameInput');
+      const wordBankBox = document.getElementById('wordBankBox');
+      const feedbackBox = document.getElementById('feedbackBox');
+
+      // =========================================================================
+      // 6. BUILD SVG MAP & WORD BANK
+      // =========================================================================
+      function buildFullMapSvg() {
+        mapStatesLayer.innerHTML = '';
+        mapSolvedLabelsLayer.innerHTML = '';
+
+        STATES.forEach((st) => {
+          // Blank state shape (no text on map initially!)
+          const poly = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          poly.setAttribute('d', st.path);
+          poly.setAttribute('fill', st.fill);
+          poly.setAttribute('id', `map-poly-${st.id}`);
+          poly.setAttribute('class', 'state-poly state-dimmed');
+          mapStatesLayer.appendChild(poly);
+
+          // Solved label group (hidden until student correctly names the state)
+          const labelGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          labelGroup.setAttribute('id', `map-solved-label-${st.id}`);
+          labelGroup.style.opacity = '0';
+          labelGroup.style.transition = 'opacity 0.3s ease';
+
+          const words = st.name.toUpperCase().split(' ');
+          if (words.length > 1) {
+            words.forEach((w, idx) => {
+              const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+              t.setAttribute('x', st.labelPos.x);
+              t.setAttribute('y', st.labelPos.y + (idx === 0 ? -10 : 10));
+              t.setAttribute('font-size', st.labelPos.size);
+              t.setAttribute('class', 'solved-label');
+              t.textContent = w;
+              labelGroup.appendChild(t);
+            });
+          } else {
+            const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            t.setAttribute('x', st.labelPos.x);
+            t.setAttribute('y', st.labelPos.y);
+            t.setAttribute('font-size', st.labelPos.size);
+            t.setAttribute('class', 'solved-label');
+            t.textContent = st.name.toUpperCase();
+            labelGroup.appendChild(t);
+          }
+
+          mapSolvedLabelsLayer.appendChild(labelGroup);
+        });
+      }
+
+      function buildWordBank() {
+        wordBankBox.innerHTML = '';
+        const alphabetical = [...STATES].sort((a, b) => a.name.localeCompare(b.name));
+        alphabetical.forEach((st) => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'word-bank-chip';
+          chip.dataset.bankId = st.id;
+          chip.textContent = st.name;
+          chip.addEventListener('click', () => {
+            if (isTransitioning) return;
+            playTapSound();
+            stateNameInput.value = st.name;
+            stateNameInput.focus();
+          });
+          wordBankBox.appendChild(chip);
+        });
+      }
+
+      function updateWordBankUsedState() {
+        document.querySelectorAll('.word-bank-chip').forEach((chip) => {
+          chip.classList.toggle('used', solvedIds.has(chip.dataset.bankId));
+        });
+      }
+
+      // Render the isolated single state shape centered inside singleShapeSvg
+      function renderSingleShapeCard(targetState) {
+        singleNeighborGhostLayer.innerHTML = '';
+        singleTargetShapeLayer.innerHTML = '';
+
+        const pad = 42;
+        const box = targetState.bbox;
+        const availW = 500 - pad * 2;
+        const availH = 440 - pad * 2;
+        const scale = Math.min(availW / box.w, availH / box.h);
+
+        const scaledW = box.w * scale;
+        const scaledH = box.h * scale;
+        const offsetX = (500 - scaledW) / 2 - box.x * scale;
+        const offsetY = (440 - scaledH) / 2 - box.y * scale;
+        const transformStr = `translate(${offsetX.toFixed(2)}, ${offsetY.toFixed(2)}) scale(${scale.toFixed(4)})`;
+
+        // Draw faint neighbor outlines in case student toggles "Show Neighbor States"
+        STATES.forEach((st) => {
+          if (st.id === targetState.id) return;
+          const ghost = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          ghost.setAttribute('d', st.path);
+          ghost.setAttribute('fill', '#E2E8F0');
+          ghost.setAttribute('stroke', '#64748B');
+          ghost.setAttribute('stroke-width', (2 / scale).toFixed(2));
+          ghost.setAttribute('opacity', '0.55');
+          ghost.setAttribute('transform', transformStr);
+          singleNeighborGhostLayer.appendChild(ghost);
+        });
+        singleNeighborGhostLayer.style.opacity = showNeighbors ? '1' : '0';
+
+        // Draw the isolated unlabeled target state shape
+        const targetPoly = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        targetPoly.setAttribute('d', targetState.path);
+        targetPoly.setAttribute('fill', targetState.fill);
+        targetPoly.setAttribute('stroke', '#0F172A');
+        targetPoly.setAttribute('stroke-width', (3.6 / scale).toFixed(2));
+        targetPoly.setAttribute('stroke-linejoin', 'round');
+        targetPoly.setAttribute('transform', transformStr);
+        targetPoly.setAttribute('id', 'single-target-poly');
+        singleTargetShapeLayer.appendChild(targetPoly);
+      }
+
+      // =========================================================================
+      // 7. ROUND & QUESTION MANAGEMENT
+      // =========================================================================
+      function shuffle(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function startRound(customStateList = null) {
+        queue = shuffle(customStateList || STATES);
+        currentIdx = 0;
+        solvedIds = new Set();
+        missedIds = new Set();
+        isTransitioning = false;
+        document.getElementById('celebrationModal').classList.add('hidden');
+
+        // Reset map labels so all states start completely blank/unlabeled
+        STATES.forEach((st) => {
+          const poly = document.getElementById(`map-poly-${st.id}`);
+          const lbl = document.getElementById(`map-solved-label-${st.id}`);
+          if (poly) {
+            poly.setAttribute('class', 'state-poly state-dimmed');
+          }
+          if (lbl) {
+            lbl.style.opacity = '0';
+          }
+        });
+
+        updateStarsUI();
+        updateWordBankUsedState();
+        presentQuestion();
+      }
+
+      function presentQuestion() {
+        if (currentIdx >= queue.length) {
+          showRoundCompleteModal();
+          return;
+        }
+
+        isTransitioning = false;
+        madeMistakeOnCurrent = false;
+        hintLevel = 0;
+
+        const target = queue[currentIdx];
+        questionCounterBadge.textContent = `${currentIdx + 1} of ${queue.length}`;
+
+        // Update Full Map highlights (only target glows red; solved states keep their revealed names)
+        STATES.forEach((st) => {
+          const poly = document.getElementById(`map-poly-${st.id}`);
+          const lbl = document.getElementById(`map-solved-label-${st.id}`);
+          if (!poly) return;
+
+          if (st.id === target.id) {
+            poly.setAttribute('class', 'state-poly state-target-glow');
+          } else if (solvedIds.has(st.id)) {
+            poly.setAttribute('class', 'state-poly state-solved');
+          } else {
+            poly.setAttribute('class', 'state-poly state-dimmed');
+          }
+
+          if (lbl) {
+            lbl.style.opacity = solvedIds.has(st.id) ? '1' : '0';
+          }
+        });
+
+        // Update Single Shape Card
+        renderSingleShapeCard(target);
+
+        // Update Prompt Text
+        if (viewMode === 'map') {
+          questionHeading.textContent = 'What state is glowing red?';
+          questionInstruction.textContent =
+            answerMode === 'choices'
+              ? 'Look at the blank state on the map, then tap its name!'
+              : 'Look at the blank state on the map, then type its name!';
+        } else {
+          questionHeading.textContent = 'What state is this shape?';
+          questionInstruction.textContent =
+            answerMode === 'choices'
+              ? 'Look at the state shape, then tap its name!'
+              : 'Look at the state shape, then type its name!';
+        }
+
+        // Reset Feedback Box
+        feedbackBox.className = 'feedback-box';
+        feedbackBox.textContent = 'You can do it! Which of the 12 states is this?';
+
+        // Render 4 Big Choice Buttons
+        renderChoiceButtons(target);
+
+        // Reset Type Input
+        stateNameInput.value = '';
+        stateNameInput.disabled = false;
+        if (answerMode === 'type') {
+          setTimeout(() => stateNameInput.focus(), 60);
+        }
+      }
+
+      function renderChoiceButtons(target) {
+        const distractors = shuffle(STATES.filter((s) => s.id !== target.id)).slice(0, 3);
+        const options = shuffle([target, ...distractors]);
+
+        choicesContainer.innerHTML = '';
+        options.forEach((opt) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'choice-card-btn';
+          btn.dataset.choiceId = opt.id;
+
+          const labelSpan = document.createElement('span');
+          labelSpan.className = 'choice-label-span';
+          labelSpan.textContent = opt.name;
+
+          const speakerSpan = document.createElement('span');
+          speakerSpan.className = 'mini-speaker';
+          speakerSpan.setAttribute('role', 'button');
+          speakerSpan.setAttribute('aria-label', `Hear ${opt.name}`);
+          speakerSpan.title = `Hear "${opt.name}"`;
+          speakerSpan.textContent = '🔊';
+          speakerSpan.addEventListener('click', (e) => {
+            e.stopPropagation();
+            speakText(opt.name);
+          });
+
+          btn.appendChild(labelSpan);
+          btn.appendChild(speakerSpan);
+
+          btn.addEventListener('click', () => handleChoiceSelection(opt, btn));
+          choicesContainer.appendChild(btn);
+        });
+      }
+
+      // =========================================================================
+      // 8. ANSWER CHECKING (4 BIG CHOICES & SPELLING PRACTICE)
+      // =========================================================================
+      function handleChoiceSelection(selectedState, btnEl) {
+        if (isTransitioning) return;
+        const target = queue[currentIdx];
+
+        if (selectedState.id === target.id) {
+          btnEl.classList.add('correct');
+          celebrateCorrectAnswer(target);
+        } else {
+          madeMistakeOnCurrent = true;
+          missedIds.add(target.id);
+          playNudgeSound();
+          btnEl.disabled = true;
+          btnEl.classList.add('wrong');
+          feedbackBox.className = 'feedback-box nudge';
+          feedbackBox.textContent = `Not ${selectedState.name}! Look closely and try again!`;
+          speakText(`Not ${selectedState.name}. Try again!`);
+        }
+      }
+
+      typeAnswerForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (isTransitioning) return;
+
+        const target = queue[currentIdx];
+        const raw = stateNameInput.value.trim();
+        if (!raw) {
+          feedbackBox.className = 'feedback-box nudge';
+          feedbackBox.textContent = 'Type the name of the state first!';
+          stateNameInput.focus();
+          return;
+        }
+
+        const cleanGuess = normalizeAnswer(raw);
+        const cleanTarget = normalizeAnswer(target.name);
+
+        if (cleanGuess === cleanTarget) {
+          stateNameInput.disabled = true;
+          celebrateCorrectAnswer(target);
+          return;
+        }
+
+        // Forgiving 3rd-grade spell check (within 1-2 letters)
+        const distance = levenshtein(cleanGuess, cleanTarget);
+        const maxCloseDistance = cleanTarget.length >= 9 ? 2 : 1;
+
+        if (distance <= maxCloseDistance && cleanGuess.length >= 4) {
+          playNudgeSound();
+          feedbackBox.className = 'feedback-box nudge';
+          feedbackBox.textContent = `✏️ Almost! You found ${target.name}—check your spelling and try again!`;
+          speakText(`Almost! Check your spelling!`);
+          stateNameInput.focus();
+        } else {
+          madeMistakeOnCurrent = true;
+          missedIds.add(target.id);
+          playNudgeSound();
+          feedbackBox.className = 'feedback-box nudge';
+          feedbackBox.textContent = `Not quite! Give it another try or tap "Need a Hint?"`;
+          speakText('Not quite! Try again!');
+          stateNameInput.select();
+        }
+      });
+
+      function celebrateCorrectAnswer(target) {
+        isTransitioning = true;
+        solvedIds.add(target.id);
+        playCorrectSound();
+
+        // Reveal the state's name on the full map now that the student solved it
+        const poly = document.getElementById(`map-poly-${target.id}`);
+        const lbl = document.getElementById(`map-solved-label-${target.id}`);
+        if (poly) {
+          poly.setAttribute('class', 'state-poly state-solved state-celebrate-pop');
+        }
+        if (lbl) {
+          lbl.style.opacity = '1';
+        }
+
+        // Also show the solved state's name in Single Shape view
+        if (viewMode === 'shape') {
+          const singlePoly = document.getElementById('single-target-poly');
+          if (singlePoly) {
+            singlePoly.classList.add('state-celebrate-pop');
+          }
+        }
+
+        updateStarsUI();
+        updateWordBankUsedState();
+
+        feedbackBox.className = 'feedback-box success';
+        feedbackBox.textContent = `🎉 Great job! That state is ${target.name}!`;
+        speakText(`Great job! That state is ${target.name}!`);
+
+        setTimeout(() => {
+          currentIdx++;
+          presentQuestion();
+        }, 1450);
+      }
+
+      // =========================================================================
+      // 9. HINT BUTTON, STARS UI & ROUND CELEBRATION MODAL
+      // =========================================================================
+      document.getElementById('hintBtn').addEventListener('click', () => {
+        if (isTransitioning) return;
+        const target = queue[currentIdx];
+        playTapSound();
+        hintLevel++;
+
+        feedbackBox.className = 'feedback-box hint';
+        if (hintLevel === 1) {
+          feedbackBox.textContent = `💡 Hint: ${target.clue}`;
+          speakText(target.clue);
+        } else {
+          feedbackBox.textContent = `💡 Hint: ${target.clue2}`;
+          speakText(target.clue2);
+        }
+      });
+
+      function updateStarsUI() {
+        const starsRow = document.getElementById('starsRow');
+        const starsCountLabel = document.getElementById('starsCountLabel');
+        const total = queue.length || 12;
+        starsCountLabel.textContent = `${solvedIds.size} / ${total} ⭐`;
+
+        starsRow.innerHTML = '';
+        starsRow.style.gridTemplateColumns = `repeat(${total}, 1fr)`;
+        queue.forEach((st) => {
+          const cell = document.createElement('div');
+          const earned = solvedIds.has(st.id);
+          cell.className = earned ? 'star-cell earned' : 'star-cell';
+          cell.textContent = earned ? '★' : '☆';
+          starsRow.appendChild(cell);
+        });
+      }
+
+      function showRoundCompleteModal() {
+        playVictorySound();
+        launchConfetti(110);
+
+        const missedList = STATES.filter((s) => missedIds.has(s.id));
+        const practiceMissedBtn = document.getElementById('practiceMissedBtn');
+        const modalSummaryText = document.getElementById('modalSummaryText');
+
+        if (missedList.length > 0) {
+          practiceMissedBtn.classList.remove('hidden');
+          document.getElementById('missedCountSpan').textContent = missedList.length;
+          modalSummaryText.textContent = `Hooray! You named all ${queue.length} states! Want to practice the ${missedList.length} state${missedList.length > 1 ? 's' : ''} you missed?`;
+        } else {
+          practiceMissedBtn.classList.add('hidden');
+          modalSummaryText.textContent = `Amazing! You named all ${queue.length} Southeastern states on your first try!`;
+        }
+
+        speakText(`Hooray! You named all ${queue.length} Southeastern states!`);
+        document.getElementById('celebrationModal').classList.remove('hidden');
+      }
+
+      // =========================================================================
+      // 10. VIEW & ANSWER TOGGLE LISTENERS
+      // =========================================================================
+      document.querySelectorAll('[data-view]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const nextView = btn.dataset.view;
+          if (viewMode === nextView) return;
+          viewMode = nextView;
+          playTapSound();
+
+          document.querySelectorAll('[data-view]').forEach((b) => {
+            b.classList.toggle('active-teal', b.dataset.view === viewMode);
+          });
+
+          if (viewMode === 'map') {
+            fullMapSvg.classList.remove('hidden');
+            singleShapeSvg.classList.add('hidden');
+            neighborsToggleBtn.classList.add('hidden');
+          } else {
+            fullMapSvg.classList.add('hidden');
+            singleShapeSvg.classList.remove('hidden');
+            neighborsToggleBtn.classList.remove('hidden');
+          }
+
+          if (queue[currentIdx]) {
+            presentQuestion();
+          }
+        });
+      });
+
+      document.querySelectorAll('[data-answer]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const nextAnswer = btn.dataset.answer;
+          if (answerMode === nextAnswer) return;
+          answerMode = nextAnswer;
+          playTapSound();
+
+          document.querySelectorAll('[data-answer]').forEach((b) => {
+            b.classList.toggle('active-indigo', b.dataset.answer === answerMode);
+          });
+
+          if (answerMode === 'choices') {
+            choicesContainer.classList.remove('hidden');
+            typeAnswerForm.classList.add('hidden');
+          } else {
+            choicesContainer.classList.add('hidden');
+            typeAnswerForm.classList.remove('hidden');
+            setTimeout(() => stateNameInput.focus(), 50);
+          }
+
+          if (queue[currentIdx]) {
+            presentQuestion();
+          }
+        });
+      });
+
+      neighborsToggleBtn.addEventListener('click', () => {
+        showNeighbors = !showNeighbors;
+        playTapSound();
+        document.getElementById('neighborsIcon').textContent = showNeighbors ? '🙈' : '👀';
+        document.getElementById('neighborsText').textContent = showNeighbors
+          ? 'Hide Neighbor States'
+          : 'Show Neighbor States';
+        singleNeighborGhostLayer.style.opacity = showNeighbors ? '1' : '0';
+      });
+
+      document.getElementById('toggleWordBankBtn').addEventListener('click', () => {
+        showWordBank = !showWordBank;
+        playTapSound();
+        wordBankBox.classList.toggle('hidden', !showWordBank);
+        document.getElementById('toggleWordBankBtn').textContent = showWordBank
+          ? '📋 Hide Word Bank'
+          : '📋 Show Word Bank';
+      });
+
+      document.getElementById('readQuestionBtn').addEventListener('click', () => {
+        const text = viewMode === 'map'
+          ? 'What state is glowing red on the map?'
+          : 'What state is this shape?';
+        speakText(text);
+      });
+
+      document.getElementById('restartBtn').addEventListener('click', () => {
+        playTapSound();
+        startRound();
+      });
+
+      document.getElementById('playFullRoundBtn').addEventListener('click', () => {
+        playTapSound();
+        startRound();
+      });
+
+      document.getElementById('practiceMissedBtn').addEventListener('click', () => {
+        playTapSound();
+        const missedList = STATES.filter((s) => missedIds.has(s.id));
+        if (missedList.length > 0) {
+          startRound(missedList);
+        } else {
+          startRound();
+        }
+      });
+
+      document.getElementById('soundToggleBtn').addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+        document.getElementById('soundLabel').textContent = soundEnabled ? 'Sound On' : 'Muted';
+        if (soundEnabled) playTapSound();
+      });
+
+      // Initialize Game
+      window.addEventListener('load', () => {
+        buildFullMapSvg();
+        buildWordBank();
+        startRound();
+      });
+    })();
+  </script>
+</body>
+</html>
