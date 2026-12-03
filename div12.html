@@ -1,0 +1,1498 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>DivideMaster ÷12 — Interactive Division Flash Card Game</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0d9488;
+      --primary-dark: #0f766e;
+      --secondary: #4f46e5;
+      --accent: #f59e0b;
+      --success: #10b981;
+      --danger: #ef4444;
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      touch-action: manipulation;
+      overscroll-behavior-y: contain;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at top left, #f0fdfa 0%, #e0f2fe 45%, #eef2ff 100%);
+      min-height: 100dvh;
+      padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Fluid Equation Scaling */
+    .equation-text {
+      font-size: clamp(2.9rem, 10.5vw, 4.5rem);
+      line-height: 1;
+    }
+
+    .answer-big-text {
+      font-size: clamp(3.6rem, 13vw, 5.75rem);
+      line-height: 1;
+    }
+
+    /* Horizontal Scrollbar Hide for Mobile Divisor Pills */
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* 3D Flip Card Styling */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+
+    .card-swipe-container {
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+      touch-action: pan-y;
+    }
+
+    .card-swipe-container.is-dragging {
+      transition: none;
+    }
+
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-style: preserve-3d;
+    }
+
+    .card-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 1.5rem;
+      box-shadow: 0 18px 32px -10px rgba(13, 148, 136, 0.16), 0 6px 14px -6px rgba(15, 23, 42, 0.08);
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Tactile Buttons & Touch Targets */
+    .btn-tactile {
+      touch-action: manipulation;
+      user-select: none;
+      transition: transform 0.1s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+    }
+    .btn-tactile:active:not(:disabled) {
+      transform: translateY(2px) scale(0.97);
+    }
+
+    .keypad-btn {
+      min-height: 46px;
+      touch-action: manipulation;
+      user-select: none;
+      transition: transform 0.08s ease, background-color 0.1s ease;
+    }
+    .keypad-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Shake animation for wrong answers */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    /* Pop animation for modals/streaks */
+    @keyframes popIn {
+      0% { transform: scale(0.8); opacity: 0; }
+      70% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.3s ease-out forwards;
+    }
+
+    /* Hide number input spinners */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+
+    /* Confetti canvas overlay */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+    }
+  </style>
+</head>
+<body class="text-slate-800 flex flex-col items-center justify-between px-2.5 pt-2.5 sm:p-5">
+
+  <!-- Confetti Overlay -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Main App Container -->
+  <div class="w-full max-w-4xl mx-auto flex flex-col gap-2.5 sm:gap-4">
+
+    <!-- Header & Audio/Keypad Toggles -->
+    <header class="flex flex-wrap items-center justify-between gap-2 bg-white/90 backdrop-blur-md px-3.5 sm:px-6 py-2.5 sm:py-3.5 rounded-2xl shadow-sm border border-teal-100">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-teal-500 via-indigo-600 to-amber-500 flex items-center justify-center text-white font-display text-xl sm:text-2xl font-bold shadow-md">
+          ÷
+        </div>
+        <div>
+          <h1 class="font-display text-lg sm:text-2xl font-bold text-slate-900 tracking-tight leading-none">
+            Divide<span class="text-teal-600">Master</span>
+          </h1>
+          <p class="text-[11px] sm:text-xs text-slate-500 font-medium mt-0.5">÷1 to ÷12 Division Facts</p>
+        </div>
+      </div>
+
+      <!-- Mode Switcher Tabs -->
+      <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/70 order-3 sm:order-2 w-full sm:w-auto justify-between sm:justify-start">
+        <button id="mode-practice" onclick="setGameMode('practice')" class="mode-tab min-h-[38px] sm:min-h-[36px] flex-1 sm:flex-initial px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-teal-700 shadow-sm">
+          Flip Practice
+        </button>
+        <button id="mode-quiz" onclick="setGameMode('quiz')" class="mode-tab min-h-[38px] sm:min-h-[36px] flex-1 sm:flex-initial px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all">
+          Quiz Mode
+        </button>
+        <button id="mode-speed" onclick="setGameMode('speed')" class="mode-tab min-h-[38px] sm:min-h-[36px] flex-1 sm:flex-initial px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all flex items-center justify-center gap-1">
+          <span>⚡</span> 60s Sprint
+        </button>
+      </div>
+
+      <!-- Right Controls: Keypad Toggle, Sound & Reset -->
+      <div class="flex items-center gap-1.5 sm:gap-2 order-2 sm:order-3">
+        <button id="keypad-toggle" onclick="toggleKeypad()" title="Toggle On-Screen Number Pad" aria-label="Toggle On-Screen Number Pad" class="btn-tactile min-w-[40px] min-h-[40px] p-2 rounded-xl bg-teal-50 text-teal-600 border border-teal-200 transition-colors flex items-center justify-center">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="4" y="2" width="16" height="20" rx="2" />
+            <line x1="8" y1="6" x2="16" y2="6" />
+            <line x1="8" y1="10" x2="8" y2="10.01" />
+            <line x1="12" y1="10" x2="12" y2="10.01" />
+            <line x1="16" y1="10" x2="16" y2="10.01" />
+            <line x1="8" y1="14" x2="8" y2="14.01" />
+            <line x1="12" y1="14" x2="12" y2="14.01" />
+            <line x1="16" y1="14" x2="16" y2="14.01" />
+            <line x1="8" y1="18" x2="8" y2="18.01" />
+            <line x1="12" y1="18" x2="12" y2="18.01" />
+            <line x1="16" y1="18" x2="16" y2="18.01" />
+          </svg>
+        </button>
+        <button id="sound-toggle" onclick="toggleSound()" title="Toggle Sound Effects" aria-label="Toggle Sound Effects" class="btn-tactile min-w-[40px] min-h-[40px] p-2 rounded-xl bg-slate-100 hover:bg-teal-50 text-slate-700 hover:text-teal-600 border border-slate-200/80 transition-colors flex items-center justify-center">
+          <svg id="sound-icon-on" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+          </svg>
+          <svg id="sound-icon-off" class="w-5 h-5 hidden text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+          </svg>
+        </button>
+        <button onclick="resetProgressModal()" title="Reset Progress" class="btn-tactile min-h-[40px] px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 text-xs font-semibold border border-slate-200/80 transition-colors">
+          Reset
+        </button>
+      </div>
+    </header>
+
+    <!-- Compact Live Stats Bar -->
+    <section class="grid grid-cols-4 gap-1.5 sm:gap-3">
+      <div class="bg-white/90 rounded-xl sm:rounded-2xl p-2 sm:p-3.5 border border-teal-100/80 shadow-sm flex items-center justify-between">
+        <div class="min-w-0">
+          <p class="text-[10px] sm:text-[11px] uppercase tracking-wider font-semibold text-slate-400 truncate">Streak</p>
+          <div class="flex items-baseline gap-1 mt-0.5">
+            <span id="stat-streak" class="font-display text-lg sm:text-2xl font-bold text-amber-500">0</span>
+            <span class="hidden md:inline text-xs font-medium text-slate-400">Best: <strong id="stat-best-streak" class="text-slate-600">0</strong></span>
+          </div>
+        </div>
+        <div class="hidden sm:flex w-9 h-9 rounded-xl bg-amber-50 text-amber-500 items-center justify-center text-lg shrink-0">🔥</div>
+      </div>
+
+      <div class="bg-white/90 rounded-xl sm:rounded-2xl p-2 sm:p-3.5 border border-teal-100/80 shadow-sm flex items-center justify-between">
+        <div class="min-w-0">
+          <p class="text-[10px] sm:text-[11px] uppercase tracking-wider font-semibold text-slate-400 truncate">Accuracy</p>
+          <div class="flex items-baseline gap-1 mt-0.5">
+            <span id="stat-accuracy" class="font-display text-lg sm:text-2xl font-bold text-emerald-600">100%</span>
+            <span id="stat-attempts" class="hidden md:inline text-xs font-medium text-slate-400">(0/0)</span>
+          </div>
+        </div>
+        <div class="hidden sm:flex w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 items-center justify-center text-lg shrink-0">🎯</div>
+      </div>
+
+      <div class="bg-white/90 rounded-xl sm:rounded-2xl p-2 sm:p-3.5 border border-teal-100/80 shadow-sm flex items-center justify-between">
+        <div class="min-w-0">
+          <p class="text-[10px] sm:text-[11px] uppercase tracking-wider font-semibold text-slate-400 truncate">Mastered</p>
+          <div class="flex items-baseline gap-1 mt-0.5">
+            <span id="stat-mastered" class="font-display text-lg sm:text-2xl font-bold text-indigo-600">0</span>
+            <span id="stat-total-deck" class="text-[11px] sm:text-xs font-medium text-slate-400">/144</span>
+          </div>
+        </div>
+        <div class="hidden sm:flex w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 items-center justify-center text-lg shrink-0">⭐</div>
+      </div>
+
+      <!-- Dynamic 4th Stat: Deck Mastery Progress -->
+      <div class="bg-white/90 rounded-xl sm:rounded-2xl p-2 sm:p-3.5 border border-teal-100/80 shadow-sm flex flex-col justify-center">
+        <div class="flex items-center justify-between mb-1">
+          <p id="stat-fourth-label" class="text-[10px] sm:text-[11px] uppercase tracking-wider font-semibold text-slate-400 truncate">Deck</p>
+          <span id="stat-fourth-value" class="text-[11px] sm:text-xs font-bold text-teal-600">0%</span>
+        </div>
+        <div class="w-full h-2 sm:h-2.5 bg-slate-100 rounded-full overflow-hidden">
+          <div id="mastery-progress-bar" class="h-full bg-gradient-to-r from-teal-500 via-indigo-500 to-amber-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Divisor Filter Bar (Horizontal Scrollable on Mobile) -->
+    <section class="bg-white/90 rounded-2xl p-2.5 sm:p-4 border border-teal-100 shadow-sm">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1 shrink-0">
+          <span>➗</span> <span class="hidden xs:inline">Divisors</span> Filter
+        </span>
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <button onclick="selectAllDivisors()" id="btn-all-divisors" class="btn-tactile min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-semibold bg-teal-600 text-white transition-colors shrink-0">
+            All (1–12)
+          </button>
+          <button onclick="selectHardDivisors()" class="btn-tactile min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-teal-50 text-slate-700 hover:text-teal-700 transition-colors shrink-0">
+            Tricky (6–12)
+          </button>
+          <button onclick="toggleMissedFilter()" id="btn-missed-deck" class="btn-tactile min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/70 transition-colors flex items-center gap-1 shrink-0">
+            <span>Missed</span>
+            <span id="missed-count-badge" class="bg-rose-600 text-white text-[10px] px-1.5 py-0.2 rounded-full">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ÷1 to ÷12 Divisor Toggle Pills (Horizontally scrollable on mobile, 12-col grid on sm+) -->
+      <div id="divisor-pills" class="flex sm:grid sm:grid-cols-12 gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- Speed Mode Banner (Visible only during 60s Sprint) -->
+    <div id="speed-banner" class="hidden bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 text-white rounded-2xl p-3 sm:px-6 shadow-md">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 sm:gap-4">
+          <div class="bg-white/20 backdrop-blur-sm px-3 py-1.5 rounded-xl flex items-center gap-1.5">
+            <span class="text-base sm:text-lg">⏱️</span>
+            <span id="speed-timer" class="font-display text-xl sm:text-2xl font-bold tabular-nums">60s</span>
+          </div>
+          <div>
+            <div class="text-[10px] sm:text-xs uppercase tracking-wider font-semibold text-amber-100">Sprint Score</div>
+            <div class="flex items-center gap-1.5">
+              <span id="speed-score" class="font-display text-xl sm:text-2xl font-bold">0</span>
+              <span id="speed-multiplier" class="text-xs font-bold bg-white text-orange-600 px-2 py-0.5 rounded-full">1×</span>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <div class="text-right">
+            <div class="text-[10px] sm:text-xs text-amber-100 font-medium">Best</div>
+            <div id="speed-high-score" class="font-display text-base sm:text-lg font-bold">0</div>
+          </div>
+          <button id="speed-start-btn" onclick="startSpeedSprint()" class="btn-tactile min-h-[44px] bg-white text-orange-600 hover:bg-amber-50 font-bold px-3.5 sm:px-4 py-2 rounded-xl shadow text-xs sm:text-sm">
+            Start Sprint
+          </button>
+        </div>
+      </div>
+      <!-- Visual Sprint Countdown Progress Bar -->
+      <div class="w-full h-1.5 bg-black/20 rounded-full overflow-hidden mt-2.5">
+        <div id="speed-progress-bar" class="h-full bg-white rounded-full transition-all duration-300" style="width: 100%"></div>
+      </div>
+    </div>
+
+    <!-- Main Interactive Flash Card Arena -->
+    <main class="flex flex-col items-center justify-center">
+
+      <!-- Card Container with Touch Swipe Support -->
+      <div id="card-wrapper" class="w-full max-w-md h-56 sm:h-72 perspective-1000 cursor-pointer relative" onclick="handleCardClick(event)">
+        <div id="card-swipe-layer" class="card-swipe-container w-full h-full relative">
+          <div id="flash-card" class="card-inner">
+
+            <!-- CARD FRONT -->
+            <div class="card-face bg-white border-2 border-teal-100 flex flex-col justify-between p-4 sm:p-6 relative overflow-hidden">
+              <!-- Subtle corner blobs -->
+              <div class="absolute -top-12 -right-12 w-32 h-32 rounded-full bg-teal-50/90 pointer-events-none"></div>
+              <div class="absolute -bottom-12 -left-12 w-32 h-32 rounded-full bg-indigo-50/80 pointer-events-none"></div>
+
+              <!-- Swipe Direction Visual Overlay Badges -->
+              <div id="swipe-badge-right" class="opacity-0 pointer-events-none absolute top-4 left-4 z-30 bg-emerald-500 text-white font-display font-bold text-sm px-3 py-1 rounded-xl shadow-md transform -rotate-12 border-2 border-white transition-opacity">
+                GOT IT! ✓
+              </div>
+              <div id="swipe-badge-left" class="opacity-0 pointer-events-none absolute top-4 right-4 z-30 bg-rose-500 text-white font-display font-bold text-sm px-3 py-1 rounded-xl shadow-md transform rotate-12 border-2 border-white transition-opacity">
+                PRACTICE ↺
+              </div>
+
+              <!-- Top Card Metadata -->
+              <div class="flex items-center justify-between z-10">
+                <span id="card-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200/60">
+                  Divisor ÷7
+                </span>
+                <span id="card-status-pill" class="text-[11px] sm:text-xs font-semibold text-slate-400 flex items-center gap-1">
+                  Tap to flip • Swipe to grade
+                </span>
+              </div>
+
+              <!-- Equation Display -->
+              <div class="flex flex-col items-center justify-center my-auto z-10">
+                <div id="problem-text" class="equation-text font-display font-bold text-slate-800 tracking-tight flex items-center gap-2.5 sm:gap-4">
+                  <span id="num-dividend">84</span>
+                  <span class="text-teal-500">÷</span>
+                  <span id="num-divisor">7</span>
+                </div>
+                <p id="hint-text" class="hidden sm:block text-xs text-slate-400 mt-2.5 font-medium">
+                  Press <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-300 rounded text-[11px] font-mono">Space</kbd> to flip or enter quotient below
+                </p>
+              </div>
+
+              <!-- Bottom Mastery Stars & Visual Groups Helper -->
+              <div class="flex items-center justify-between text-xs text-slate-400 z-10">
+                <span id="card-mastery-stars" class="text-sm text-amber-400 tracking-wider">☆☆☆</span>
+                <button type="button" onclick="event.stopPropagation(); toggleVisualGroups()" class="min-h-[32px] px-2 text-teal-600 hover:text-teal-800 font-semibold underline decoration-dotted">
+                  Visual Groups
+                </button>
+              </div>
+
+              <!-- Optional Visual Equal Groups Array Overlay -->
+              <div id="visual-groups-overlay" class="hidden absolute inset-0 bg-white/95 backdrop-blur-sm z-20 p-3.5 sm:p-5 flex flex-col items-center justify-center" onclick="event.stopPropagation(); toggleVisualGroups()">
+                <div class="text-xs font-bold uppercase tracking-wider text-teal-700 mb-1" id="visual-groups-label">84 shared into 7 equal groups</div>
+                <div class="text-[11px] font-medium text-indigo-600 mb-2" id="visual-groups-sub">Each colored row shows 1 group</div>
+                <div id="visual-groups-container" class="flex flex-col gap-1 p-2 bg-teal-50/70 rounded-xl border border-teal-100 max-w-full max-h-[60%] overflow-hidden"></div>
+                <span class="text-[11px] text-slate-400 mt-2">Tap anywhere to hide groups</span>
+              </div>
+            </div>
+
+            <!-- CARD BACK -->
+            <div class="card-face card-back bg-gradient-to-br from-teal-600 via-indigo-600 to-indigo-700 text-white flex flex-col justify-between p-4 sm:p-6 relative overflow-hidden">
+              <div class="absolute -top-16 -left-16 w-40 h-40 rounded-full bg-white/10 pointer-events-none"></div>
+              <div class="absolute -bottom-16 -right-16 w-40 h-40 rounded-full bg-amber-300/15 pointer-events-none"></div>
+
+              <div class="flex items-center justify-between z-10">
+                <span id="back-equation-small" class="text-xs sm:text-sm font-bold px-3 py-1 rounded-full bg-white/15 text-teal-50">
+                  84 ÷ 7
+                </span>
+                <span id="back-feedback-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-white/20 text-white">
+                  Quotient
+                </span>
+              </div>
+
+              <div class="flex flex-col items-center justify-center my-auto z-10">
+                <div id="answer-text" class="answer-big-text font-display font-bold tracking-tight drop-shadow-sm">
+                  12
+                </div>
+                <div id="fact-tip" class="mt-2 px-3 py-1 rounded-full bg-white/15 text-xs sm:text-sm text-amber-200 font-semibold text-center">
+                  Related fact: 7 × 12 = 84
+                </div>
+              </div>
+
+              <div class="text-center text-[11px] sm:text-xs text-teal-100 z-10">
+                Tap to flip back • Swipe right if you knew it
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Controls Below Card -->
+      <div class="w-full max-w-md mt-3 sm:mt-4">
+
+        <!-- 1. Type-the-Answer Input Row (Supports both Physical Keyboard & Custom Keypad) -->
+        <form id="answer-form" onsubmit="submitTypedAnswer(event)" class="flex gap-2">
+          <input
+            id="answer-input"
+            type="number"
+            inputmode="numeric"
+            pattern="[0-9]*"
+            placeholder="Quotient..."
+            autocomplete="off"
+            class="min-h-[48px] flex-1 bg-white border-2 border-teal-200 focus:border-teal-600 focus:ring-4 focus:ring-teal-500/15 rounded-2xl px-3 py-2 text-center font-display text-2xl font-bold text-slate-800 outline-none transition-all shadow-sm"
+          />
+          <button type="submit" class="btn-tactile min-h-[48px] bg-teal-600 hover:bg-teal-700 text-white font-bold px-5 sm:px-6 py-2.5 rounded-2xl shadow-md shadow-teal-600/20 flex items-center gap-1.5">
+            <span>Check</span>
+            <span class="text-xs opacity-75 hidden sm:inline">↵</span>
+          </button>
+        </form>
+
+        <!-- 2. Multiple Choice Grid (Shown in Quiz Mode when Keypad is closed) -->
+        <div id="mc-options-grid" class="hidden grid-cols-2 gap-2 mt-2.5">
+          <!-- 4 choice buttons injected dynamically -->
+        </div>
+
+        <!-- 3. Built-In Tactile Mobile Numeric Keypad (Shown on touch devices or when toggled) -->
+        <div id="mobile-keypad" class="mt-2.5 bg-white/90 p-2 rounded-2xl border border-teal-100 shadow-sm">
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" onclick="keypadPress('1')" class="keypad-btn bg-slate-50 hover:bg-teal-50 active:bg-teal-100 border border-slate-200/80 rounded-xl font-display text-xl font-bold text-slate-800">1</button>
+            <button type="button" onclick="keypadPress('2')" class="keypad-btn bg-slate-50 hover:bg-teal-50 active:bg-teal-100 border border-slate-200/80 rounded-xl font-display text-xl font-bold text-slate-800">2</button>
+            <button type="button" onclick="keypadPress('3')" class="keypad-btn bg-slate-50 hover:bg-teal-50 active:bg-teal-100 border border-slate-200/80 rounded-xl font-display text-xl font-bold text-slate-800">3</button>
+            <button type="button" onclick="keypadPress('4')" class="keypad-btn bg-slate-50 hover:bg-teal-50 active:bg-teal-100 border border-slate-200/80 rounded-xl font-display text-xl font-bold text-slate-800">4</button>
+            <button type="button" onclick="keypadPress('5')" class="keypad-btn bg-slate-50 hover:bg-teal-50 active:bg-teal-100 border border-slate-200/80 rounded-xl font-display text-xl font-bold text-slate-800">5</button>
+            <button type="button" onclick="keypadPress('6')" class="keypad-btn bg-slate-50 hover:bg-teal-50 active:bg-teal-100 border border-slate-200/80 rounded-xl font-display text-xl font-bold text-slate-800">6</button>
+            <button type="button" onclick="keypadPress('7')" class="keypad-btn bg-slate-50 hover:bg-teal-50 active:bg-teal-100 border border-slate-200/80 rounded-xl font-display text-xl font-bold text-slate-800">7</button>
+            <button type="button" onclick="keypadPress('8')" class="keypad-btn bg-slate-50 hover:bg-teal-50 active:bg-teal-100 border border-slate-200/80 rounded-xl font-display text-xl font-bold text-slate-800">8</button>
+            <button type="button" onclick="keypadPress('9')" class="keypad-btn bg-slate-50 hover:bg-teal-50 active:bg-teal-100 border border-slate-200/80 rounded-xl font-display text-xl font-bold text-slate-800">9</button>
+            <button type="button" onclick="keypadClear()" class="keypad-btn bg-rose-50 hover:bg-rose-100 active:bg-rose-200 border border-rose-200/70 rounded-xl text-xs font-bold text-rose-700 uppercase tracking-wider">Clear</button>
+            <button type="button" onclick="keypadPress('0')" class="keypad-btn bg-slate-50 hover:bg-teal-50 active:bg-teal-100 border border-slate-200/80 rounded-xl font-display text-xl font-bold text-slate-800">0</button>
+            <button type="button" onclick="keypadBackspace()" aria-label="Backspace" class="keypad-btn bg-amber-50 hover:bg-amber-100 active:bg-amber-200 border border-amber-200/70 rounded-xl text-base font-bold text-amber-800 flex items-center justify-center">⌫</button>
+          </div>
+        </div>
+
+        <!-- 4. Self-Grading / Next Controls (Shown in Practice Mode) -->
+        <div id="practice-controls" class="mt-2.5 flex flex-col gap-2">
+          <div id="self-grade-buttons" class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="gradeCard(false)" class="btn-tactile min-h-[46px] bg-rose-50 hover:bg-rose-100 text-rose-700 border-2 border-rose-200 font-bold py-2.5 px-3 rounded-2xl flex items-center justify-center gap-1.5 shadow-sm text-sm">
+              <span>🔄</span>
+              <span>Need Practice</span>
+              <kbd class="hidden sm:inline text-[10px] bg-white px-1.5 py-0.5 rounded border border-rose-200 text-rose-500">1</kbd>
+            </button>
+            <button type="button" onclick="gradeCard(true)" class="btn-tactile min-h-[46px] bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-2.5 px-3 rounded-2xl flex items-center justify-center gap-1.5 shadow-md shadow-emerald-600/20 text-sm">
+              <span>✅</span>
+              <span>Got It!</span>
+              <kbd class="hidden sm:inline text-[10px] bg-emerald-600 px-1.5 py-0.5 rounded border border-emerald-400 text-emerald-100">2</kbd>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- Footer / Keyboard Shortcuts Legend (Hidden on Mobile to save vertical space) -->
+    <footer class="hidden sm:flex text-center text-xs text-slate-400 py-1 flex-wrap items-center justify-center gap-x-4 gap-y-1">
+      <span><kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-slate-600 font-mono">Enter</kbd> Submit Answer</span>
+      <span><kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-slate-600 font-mono">Space</kbd> Flip Card</span>
+      <span><kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-slate-600 font-mono">1</kbd> / <kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-slate-600 font-mono">←</kbd> Need Practice</span>
+      <span><kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-slate-600 font-mono">2</kbd> / <kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-slate-600 font-mono">→</kbd> Got It</span>
+    </footer>
+  </div>
+
+  <!-- Custom Modal (Sprint Summary / Reset Confirmation / Deck Complete) -->
+  <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-teal-100 text-center animate-pop">
+      <div id="modal-icon" class="w-16 h-16 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center text-3xl mx-auto mb-3">
+        🏆
+      </div>
+      <h2 id="modal-title" class="font-display text-2xl font-bold text-slate-900">Great Job!</h2>
+      <p id="modal-body" class="text-sm text-slate-600 mt-2 leading-relaxed">
+        You completed the session.
+      </p>
+      <div id="modal-actions" class="mt-6 flex gap-2.5 justify-center">
+        <button onclick="closeModal()" class="btn-tactile min-h-[44px] flex-1 bg-teal-600 hover:bg-teal-700 text-white font-bold py-2.5 px-4 rounded-xl">
+          Continue
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * DivideMaster ÷12 Core Game State & Mobile/Touch Logic
+     * Every division card is represented by { divisor: 1..12, quotient: 1..12 }
+     * so dividend = divisor * quotient (up to 144 ÷ 12 = 12).
+     */
+    const STORAGE_KEY = 'divideMaster_v1_state';
+    const isTouchDevice = () => ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || window.innerWidth < 640;
+
+    // Game State
+    const state = {
+      mode: 'practice', // 'practice' | 'quiz' | 'speed'
+      selectedDivisors: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      missedOnly: false,
+      soundEnabled: true,
+      keypadVisible: isTouchDevice(),
+      isFlipped: false,
+      showVisualGroups: false,
+      currentCard: { divisor: 7, quotient: 12 }, // 84 ÷ 7 = 12
+      cardData: {}, // key: "divisor_quotient" -> { streak: number, missed: boolean }
+      stats: {
+        streak: 0,
+        bestStreak: 0,
+        correct: 0,
+        total: 0,
+        speedHighScore: 0
+      },
+      speed: {
+        active: false,
+        timeLeft: 60,
+        score: 0,
+        multiplier: 1,
+        timerId: null
+      }
+    };
+
+    // Subtle Mobile Haptic Feedback Helper
+    function triggerHaptic(pattern) {
+      if (navigator.vibrate) {
+        try {
+          navigator.vibrate(pattern);
+        } catch (e) {
+          // Ignore unsupported vibrate errors
+        }
+      }
+    }
+
+    // Web Audio API Synthesizer for Tactile Sound Effects
+    let audioCtx = null;
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playSound(type) {
+      if (!state.soundEnabled) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'flip') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(340, now);
+          osc.frequency.exponentialRampToValueAtTime(560, now + 0.09);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+          osc.start(now);
+          osc.stop(now + 0.1);
+        } else if (type === 'correct') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now); // C5
+          osc.frequency.setValueAtTime(659.25, now + 0.08); // E5
+          osc.frequency.setValueAtTime(783.99, now + 0.16); // G5
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+          osc.start(now);
+          osc.stop(now + 0.32);
+        } else if (type === 'streak') {
+          osc.type = 'sine';
+          const notes = [523.25, 659.25, 783.99, 1046.50];
+          notes.forEach((freq, idx) => {
+            osc.frequency.setValueAtTime(freq, now + idx * 0.07);
+          });
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+          osc.start(now);
+          osc.stop(now + 0.45);
+        } else if (type === 'wrong') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(190, now);
+          osc.frequency.linearRampToValueAtTime(135, now + 0.22);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        }
+      } catch (e) {
+        // Ignore audio errors on restricted browsers
+      }
+    }
+
+    // Initialize All 144 Division Facts (÷1 to ÷12, quotients 1 to 12)
+    function initCardDeckData() {
+      for (let divisor = 1; divisor <= 12; divisor++) {
+        for (let quotient = 1; quotient <= 12; quotient++) {
+          const key = `${divisor}_${quotient}`;
+          if (!state.cardData[key]) {
+            state.cardData[key] = { streak: 0, missed: false };
+          }
+        }
+      }
+    }
+
+    // Persistence
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed.cardData) state.cardData = parsed.cardData;
+          if (parsed.stats) state.stats = { ...state.stats, ...parsed.stats };
+          if (typeof parsed.soundEnabled === 'boolean') state.soundEnabled = parsed.soundEnabled;
+        }
+      } catch (e) {
+        console.warn('Could not load saved state', e);
+      }
+      initCardDeckData();
+      updateSoundIcon();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          cardData: state.cardData,
+          stats: state.stats,
+          soundEnabled: state.soundEnabled
+        }));
+      } catch (e) {
+        console.warn('Could not save state', e);
+      }
+    }
+
+    // Build Divisor Filter Buttons (÷1 - ÷12)
+    function renderDivisorPills() {
+      const container = document.getElementById('divisor-pills');
+      container.innerHTML = '';
+
+      for (let d = 1; d <= 12; d++) {
+        const isSelected = !state.missedOnly && state.selectedDivisors.includes(d);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = `÷${d}`;
+        btn.onclick = () => toggleDivisor(d);
+        btn.className = `btn-tactile min-w-[44px] sm:min-w-0 min-h-[40px] sm:min-h-[34px] py-1.5 rounded-xl text-xs font-bold border transition-all shrink-0 ${
+          isSelected
+            ? 'bg-teal-600 text-white border-teal-600 shadow-xs'
+            : 'bg-slate-50 hover:bg-teal-50 text-slate-600 border-slate-200'
+        }`;
+        container.appendChild(btn);
+      }
+
+      const allBtn = document.getElementById('btn-all-divisors');
+      allBtn.className = `btn-tactile min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors shrink-0 ${
+        !state.missedOnly && state.selectedDivisors.length === 12
+          ? 'bg-teal-600 text-white'
+          : 'bg-slate-100 hover:bg-teal-50 text-slate-700'
+      }`;
+
+      const missedBtn = document.getElementById('btn-missed-deck');
+      missedBtn.className = `btn-tactile min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1 border shrink-0 ${
+        state.missedOnly
+          ? 'bg-rose-600 text-white border-rose-600 shadow-xs'
+          : 'bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200/70'
+      }`;
+    }
+
+    function toggleDivisor(d) {
+      triggerHaptic(12);
+      state.missedOnly = false;
+      const idx = state.selectedDivisors.indexOf(d);
+      if (idx > -1) {
+        if (state.selectedDivisors.length > 1) {
+          state.selectedDivisors.splice(idx, 1);
+        }
+      } else {
+        state.selectedDivisors.push(d);
+        state.selectedDivisors.sort((a, b) => a - b);
+      }
+      renderDivisorPills();
+      updateStatsUI();
+      nextCard();
+    }
+
+    function selectAllDivisors() {
+      triggerHaptic(12);
+      state.missedOnly = false;
+      state.selectedDivisors = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+      renderDivisorPills();
+      updateStatsUI();
+      nextCard();
+    }
+
+    function selectHardDivisors() {
+      triggerHaptic(12);
+      state.missedOnly = false;
+      state.selectedDivisors = [6, 7, 8, 9, 10, 11, 12];
+      renderDivisorPills();
+      updateStatsUI();
+      nextCard();
+    }
+
+    function toggleMissedFilter() {
+      triggerHaptic(12);
+      const missedCards = getMissedCards();
+      if (missedCards.length === 0) {
+        showModal('🎉', 'No Missed Cards!', 'You currently have zero division facts marked for review. Keep practicing to challenge yourself!');
+        return;
+      }
+      state.missedOnly = !state.missedOnly;
+      renderDivisorPills();
+      updateStatsUI();
+      nextCard();
+    }
+
+    function getMissedCards() {
+      const list = [];
+      for (let divisor = 1; divisor <= 12; divisor++) {
+        for (let quotient = 1; quotient <= 12; quotient++) {
+          if (state.cardData[`${divisor}_${quotient}`]?.missed) {
+            list.push({ divisor, quotient });
+          }
+        }
+      }
+      return list;
+    }
+
+    // Build Active Deck based on Filters
+    function getActiveDeck() {
+      if (state.missedOnly) {
+        const missed = getMissedCards();
+        if (missed.length > 0) return missed;
+        state.missedOnly = false;
+        renderDivisorPills();
+      }
+
+      const deck = [];
+      for (const divisor of state.selectedDivisors) {
+        for (let quotient = 1; quotient <= 12; quotient++) {
+          deck.push({ divisor, quotient });
+        }
+      }
+      return deck;
+    }
+
+    // Pick Next Card (Weighted toward unmastered & missed facts)
+    function nextCard() {
+      const deck = getActiveDeck();
+      if (deck.length === 0) return;
+
+      // Reset flip state smoothly
+      state.isFlipped = false;
+      document.getElementById('flash-card').classList.remove('is-flipped');
+
+      const weightedPool = [];
+      deck.forEach(card => {
+        const meta = state.cardData[`${card.divisor}_${card.quotient}`] || { streak: 0, missed: false };
+        let weight = 3;
+        if (meta.missed) weight += 5;
+        if (meta.streak >= 3) weight = 1;
+        // Avoid immediate repeat if deck has more than 1 card
+        if (
+          deck.length > 1 &&
+          card.divisor === state.currentCard.divisor &&
+          card.quotient === state.currentCard.quotient
+        ) {
+          weight = 0;
+        }
+        for (let i = 0; i < weight; i++) weightedPool.push(card);
+      });
+
+      const pool = weightedPool.length > 0 ? weightedPool : deck;
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      state.currentCard = { divisor: chosen.divisor, quotient: chosen.quotient };
+
+      renderCurrentCard();
+    }
+
+    function renderCurrentCard() {
+      const { divisor, quotient } = state.currentCard;
+      const dividend = divisor * quotient;
+      const key = `${divisor}_${quotient}`;
+      const meta = state.cardData[key] || { streak: 0, missed: false };
+
+      document.getElementById('num-dividend').textContent = dividend;
+      document.getElementById('num-divisor').textContent = divisor;
+      document.getElementById('card-badge').textContent = state.missedOnly ? 'Missed Review' : `Divisor ÷${divisor}`;
+      document.getElementById('back-equation-small').textContent = `${dividend} ÷ ${divisor}`;
+      document.getElementById('answer-text').textContent = quotient;
+      document.getElementById('fact-tip').textContent = `Related fact: ${divisor} × ${quotient} = ${dividend}`;
+
+      // Mastery stars (0 to 3 filled stars)
+      const starsFilled = Math.min(3, meta.streak || 0);
+      document.getElementById('card-mastery-stars').textContent = '★'.repeat(starsFilled) + '☆'.repeat(3 - starsFilled);
+
+      // Clear input & focus only on desktop when keypad is hidden
+      const input = document.getElementById('answer-input');
+      input.value = '';
+      input.classList.remove('border-emerald-500', 'border-rose-500', 'bg-emerald-50', 'bg-rose-50');
+      syncInputKeyboardMode();
+      if (!isTouchDevice() && !state.keypadVisible) {
+        input.focus();
+      }
+
+      // Render Visual Equal Groups helper
+      renderVisualGroups(dividend, divisor, quotient);
+
+      // Render Multiple Choice options if in Quiz Mode
+      if (state.mode === 'quiz') {
+        renderMultipleChoiceOptions(dividend, divisor, quotient);
+      }
+    }
+
+    // Visual Equal Groups Helper: Shows dividend dots grouped into `divisor` equal rows of `quotient`
+    function renderVisualGroups(dividend, divisor, quotient) {
+      document.getElementById('visual-groups-label').textContent = `${dividend} shared into ${divisor} equal group${divisor > 1 ? 's' : ''}`;
+      document.getElementById('visual-groups-sub').textContent = `${divisor} rows of ${quotient} dots = ${quotient} per group`;
+
+      const container = document.getElementById('visual-groups-container');
+      container.innerHTML = '';
+
+      const rowColors = [
+        'bg-teal-500',
+        'bg-indigo-500',
+        'bg-amber-500',
+        'bg-emerald-500',
+        'bg-sky-500',
+        'bg-rose-500'
+      ];
+
+      const compact = divisor > 8 || quotient > 9;
+      const dotSizeClass = compact
+        ? 'w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full'
+        : 'w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full';
+
+      for (let r = 0; r < divisor; r++) {
+        const rowEl = document.createElement('div');
+        rowEl.className = 'flex items-center justify-center gap-1 sm:gap-1.5 px-2 py-0.5 rounded-full bg-white/80 border border-slate-200/70';
+        const colorClass = rowColors[r % rowColors.length];
+
+        for (let c = 0; c < quotient; c++) {
+          const dot = document.createElement('span');
+          dot.className = `${dotSizeClass} ${colorClass}`;
+          rowEl.appendChild(dot);
+        }
+        container.appendChild(rowEl);
+      }
+    }
+
+    function toggleVisualGroups() {
+      triggerHaptic(12);
+      state.showVisualGroups = !state.showVisualGroups;
+      const overlay = document.getElementById('visual-groups-overlay');
+      overlay.classList.toggle('hidden', !state.showVisualGroups);
+    }
+
+    // Multiple Choice Smart Distractor Generator for Division
+    function renderMultipleChoiceOptions(dividend, divisor, correctQuotient) {
+      const grid = document.getElementById('mc-options-grid');
+      grid.innerHTML = '';
+
+      const distractors = new Set();
+      // Plausible division mistakes: adjacent quotients, divisor confusion, or off-by-two
+      const candidates = [
+        correctQuotient + 1,
+        Math.max(1, correctQuotient - 1),
+        divisor !== correctQuotient ? divisor : correctQuotient + 2,
+        correctQuotient + 2,
+        Math.max(1, correctQuotient - 2),
+        Math.min(12, Math.max(1, Math.round(dividend / Math.max(1, divisor - 1)))),
+        Math.max(1, Math.round(dividend / (divisor + 1)))
+      ];
+
+      for (const c of candidates) {
+        if (c !== correctQuotient && c >= 1 && c <= 144) {
+          distractors.add(c);
+        }
+        if (distractors.size >= 3) break;
+      }
+
+      while (distractors.size < 3) {
+        const rand = Math.floor(Math.random() * 12) + 1;
+        if (rand !== correctQuotient) distractors.add(rand);
+      }
+
+      const choices = [correctQuotient, ...Array.from(distractors).slice(0, 3)];
+      // Shuffle choices
+      for (let i = choices.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [choices[i], choices[j]] = [choices[j], choices[i]];
+      }
+
+      choices.forEach(val => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = val;
+        btn.className = 'btn-tactile min-h-[52px] bg-white hover:bg-teal-50 border-2 border-teal-100 hover:border-teal-400 text-slate-800 font-display text-2xl font-bold py-2.5 rounded-2xl shadow-xs transition-all';
+        btn.onclick = () => evaluateAnswer(val === correctQuotient, btn);
+        grid.appendChild(btn);
+      });
+    }
+
+    // Card Flip Action
+    let swipeJustHappened = false;
+
+    function handleCardClick(e) {
+      if (swipeJustHappened) {
+        swipeJustHappened = false;
+        return;
+      }
+      if (state.mode === 'speed' && !state.speed.active) return;
+      flipCard();
+    }
+
+    function flipCard() {
+      state.isFlipped = !state.isFlipped;
+      const cardEl = document.getElementById('flash-card');
+      cardEl.classList.toggle('is-flipped', state.isFlipped);
+      playSound('flip');
+      triggerHaptic(15);
+    }
+
+    // Built-In Touch Numeric Keypad Controls
+    function toggleKeypad(forceState = null) {
+      state.keypadVisible = forceState !== null ? forceState : !state.keypadVisible;
+      triggerHaptic(12);
+      updateControlsVisibility();
+    }
+
+    function syncInputKeyboardMode() {
+      const input = document.getElementById('answer-input');
+      if (state.keypadVisible) {
+        input.setAttribute('readonly', 'readonly');
+        input.setAttribute('inputmode', 'none');
+      } else {
+        input.removeAttribute('readonly');
+        input.setAttribute('inputmode', 'numeric');
+      }
+    }
+
+    function keypadPress(digit) {
+      if (state.mode === 'speed' && !state.speed.active) {
+        startSpeedSprint();
+      }
+      triggerHaptic(10);
+      const input = document.getElementById('answer-input');
+      if (input.value.length >= 2) return; // Max quotient is 12 (2 digits)
+      input.value += digit;
+
+      // Auto-submit in Speed Sprint if typed value matches exact quotient
+      if (state.mode === 'speed' && state.speed.active) {
+        const val = parseInt(input.value, 10);
+        const correct = state.currentCard.quotient;
+        if (val === correct) {
+          evaluateAnswer(true);
+        }
+      }
+    }
+
+    function keypadBackspace() {
+      triggerHaptic(10);
+      const input = document.getElementById('answer-input');
+      input.value = input.value.slice(0, -1);
+    }
+
+    function keypadClear() {
+      triggerHaptic(12);
+      const input = document.getElementById('answer-input');
+      input.value = '';
+    }
+
+    // Horizontal Touch Swipe Gestures on Flash Card (Practice Mode)
+    function initCardSwipeGestures() {
+      const cardWrapper = document.getElementById('card-wrapper');
+      const swipeLayer = document.getElementById('card-swipe-layer');
+      const badgeRight = document.getElementById('swipe-badge-right');
+      const badgeLeft = document.getElementById('swipe-badge-left');
+
+      let startX = 0;
+      let startY = 0;
+      let currentX = 0;
+      let isTracking = false;
+
+      cardWrapper.addEventListener('touchstart', (e) => {
+        if (state.mode !== 'practice' || state.showVisualGroups) return;
+        if (e.touches.length !== 1) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        currentX = 0;
+        isTracking = true;
+        swipeLayer.classList.add('is-dragging');
+      }, { passive: true });
+
+      cardWrapper.addEventListener('touchmove', (e) => {
+        if (!isTracking) return;
+        const dx = e.touches[0].clientX - startX;
+        const dy = e.touches[0].clientY - startY;
+
+        // Cancel horizontal swipe if user is scrolling vertically
+        if (Math.abs(dy) > Math.abs(dx) && Math.abs(dx) < 12) {
+          return;
+        }
+
+        currentX = dx;
+        const rotateDeg = Math.max(-14, Math.min(14, dx * 0.06));
+        swipeLayer.style.transform = `translateX(${dx * 0.65}px) rotate(${rotateDeg}deg)`;
+
+        if (dx > 25) {
+          badgeRight.style.opacity = Math.min(1, (dx - 25) / 65);
+          badgeLeft.style.opacity = 0;
+        } else if (dx < -25) {
+          badgeLeft.style.opacity = Math.min(1, (-dx - 25) / 65);
+          badgeRight.style.opacity = 0;
+        } else {
+          badgeRight.style.opacity = 0;
+          badgeLeft.style.opacity = 0;
+        }
+      }, { passive: true });
+
+      cardWrapper.addEventListener('touchend', () => {
+        if (!isTracking) return;
+        isTracking = false;
+        swipeLayer.classList.remove('is-dragging');
+        swipeLayer.style.transform = '';
+        badgeRight.style.opacity = 0;
+        badgeLeft.style.opacity = 0;
+
+        const SWIPE_THRESHOLD = 75;
+        if (currentX > SWIPE_THRESHOLD) {
+          swipeJustHappened = true;
+          gradeCard(true);
+        } else if (currentX < -SWIPE_THRESHOLD) {
+          swipeJustHappened = true;
+          gradeCard(false);
+        }
+      });
+    }
+
+    // Submit Typed Answer
+    function submitTypedAnswer(e) {
+      e.preventDefault();
+      if (state.mode === 'speed' && !state.speed.active) {
+        startSpeedSprint();
+        return;
+      }
+
+      const input = document.getElementById('answer-input');
+      const raw = input.value.trim();
+
+      // If empty in practice mode, flip card instead
+      if (raw === '') {
+        if (state.mode === 'practice') flipCard();
+        return;
+      }
+
+      const userVal = parseInt(raw, 10);
+      const correctVal = state.currentCard.quotient;
+      evaluateAnswer(userVal === correctVal);
+    }
+
+    // Core Answer Evaluation
+    function evaluateAnswer(isCorrect, clickedBtn = null) {
+      const { divisor, quotient } = state.currentCard;
+      const key = `${divisor}_${quotient}`;
+
+      state.stats.total++;
+
+      if (isCorrect) {
+        state.stats.correct++;
+        state.stats.streak++;
+        if (state.stats.streak > state.stats.bestStreak) {
+          state.stats.bestStreak = state.stats.streak;
+        }
+
+        // Update mastery for this division fact
+        if (state.cardData[key]) {
+          state.cardData[key].streak = Math.min(3, (state.cardData[key].streak || 0) + 1);
+          if (state.cardData[key].streak >= 2) {
+            state.cardData[key].missed = false;
+          }
+        }
+
+        // Visual & Audio feedback
+        const input = document.getElementById('answer-input');
+        input.classList.add('border-emerald-500', 'bg-emerald-50');
+        if (clickedBtn) {
+          clickedBtn.classList.remove('bg-white', 'border-teal-100');
+          clickedBtn.classList.add('bg-emerald-500', 'text-white', 'border-emerald-600');
+        }
+
+        if (state.stats.streak > 0 && state.stats.streak % 10 === 0) {
+          playSound('streak');
+          triggerHaptic([30, 50, 60]);
+          triggerConfetti();
+        } else {
+          playSound('correct');
+          triggerHaptic(25);
+        }
+
+        // Speed Sprint Scoring
+        if (state.mode === 'speed' && state.speed.active) {
+          state.speed.multiplier = Math.min(5, 1 + Math.floor(state.stats.streak / 3));
+          state.speed.score += 10 * state.speed.multiplier;
+          updateSpeedUI();
+        }
+
+        updateStatsUI();
+        saveState();
+
+        // Advance smoothly
+        setTimeout(() => {
+          nextCard();
+        }, state.mode === 'speed' ? 220 : 450);
+
+      } else {
+        // Incorrect
+        state.stats.streak = 0;
+        if (state.cardData[key]) {
+          state.cardData[key].streak = 0;
+          state.cardData[key].missed = true;
+        }
+
+        playSound('wrong');
+        triggerHaptic([45, 40, 45]);
+
+        const cardWrapper = document.getElementById('card-wrapper');
+        cardWrapper.classList.remove('animate-shake');
+        void cardWrapper.offsetWidth; // trigger reflow
+        cardWrapper.classList.add('animate-shake');
+
+        const input = document.getElementById('answer-input');
+        input.classList.add('border-rose-500', 'bg-rose-50');
+
+        if (clickedBtn) {
+          clickedBtn.classList.remove('bg-white', 'border-teal-100');
+          clickedBtn.classList.add('bg-rose-500', 'text-white', 'border-rose-600');
+        }
+
+        if (state.mode === 'speed' && state.speed.active) {
+          state.speed.multiplier = 1;
+          updateSpeedUI();
+        }
+
+        // Flip card to reveal quotient and related multiplication fact
+        document.getElementById('back-feedback-badge').textContent = 'Keep Trying!';
+        if (!state.isFlipped) {
+          flipCard();
+        }
+
+        updateStatsUI();
+        saveState();
+
+        setTimeout(() => {
+          if (state.mode !== 'practice') {
+            nextCard();
+          } else {
+            input.value = '';
+            input.classList.remove('border-rose-500', 'bg-rose-50');
+          }
+        }, 1250);
+      }
+    }
+
+    // Self-Grade in Practice Mode ("Got It!" / "Need Practice")
+    function gradeCard(gotIt) {
+      document.getElementById('back-feedback-badge').textContent = gotIt ? 'Mastered +1' : 'Added to Review';
+      evaluateAnswer(gotIt);
+    }
+
+    // Game Mode Switching
+    function setGameMode(newMode) {
+      if (state.speed.active && newMode !== 'speed') {
+        stopSpeedSprint(false);
+      }
+      state.mode = newMode;
+      triggerHaptic(12);
+
+      // Update Tab Styling
+      document.querySelectorAll('.mode-tab').forEach(tab => {
+        tab.classList.remove('bg-white', 'text-teal-700', 'shadow-sm');
+        tab.classList.add('text-slate-600');
+      });
+      const activeTab = document.getElementById(`mode-${newMode}`);
+      activeTab.classList.add('bg-white', 'text-teal-700', 'shadow-sm');
+      activeTab.classList.remove('text-slate-600');
+
+      updateControlsVisibility();
+
+      if (newMode === 'speed') {
+        updateSpeedUI();
+      }
+
+      nextCard();
+    }
+
+    function updateControlsVisibility() {
+      const practiceControls = document.getElementById('practice-controls');
+      const mcGrid = document.getElementById('mc-options-grid');
+      const speedBanner = document.getElementById('speed-banner');
+      const keypadEl = document.getElementById('mobile-keypad');
+      const keypadBtn = document.getElementById('keypad-toggle');
+
+      // Update Keypad toggle button active highlight
+      keypadBtn.className = `btn-tactile min-w-[40px] min-h-[40px] p-2 rounded-xl border transition-colors flex items-center justify-center ${
+        state.keypadVisible
+          ? 'bg-teal-600 text-white border-teal-600 shadow-xs'
+          : 'bg-slate-100 hover:bg-teal-50 text-slate-700 hover:text-teal-600 border-slate-200/80'
+      }`;
+
+      practiceControls.classList.toggle('hidden', state.mode !== 'practice');
+      speedBanner.classList.toggle('hidden', state.mode !== 'speed');
+
+      // In Quiz mode, show multiple choice grid when keypad is toggled off, or keypad when toggled on
+      if (state.mode === 'quiz') {
+        keypadEl.classList.toggle('hidden', !state.keypadVisible);
+        mcGrid.classList.toggle('hidden', state.keypadVisible);
+        mcGrid.classList.toggle('grid', !state.keypadVisible);
+      } else {
+        keypadEl.classList.toggle('hidden', !state.keypadVisible);
+        mcGrid.classList.add('hidden');
+        mcGrid.classList.remove('grid');
+      }
+
+      syncInputKeyboardMode();
+    }
+
+    // 60-Second Speed Sprint Logic
+    function startSpeedSprint() {
+      stopSpeedSprint(false);
+      state.speed.active = true;
+      state.speed.timeLeft = 60;
+      state.speed.score = 0;
+      state.speed.multiplier = 1;
+      state.stats.streak = 0;
+
+      document.getElementById('speed-start-btn').textContent = 'Restart';
+      updateSpeedUI();
+      nextCard();
+      if (!isTouchDevice() && !state.keypadVisible) {
+        document.getElementById('answer-input').focus();
+      }
+
+      state.speed.timerId = setInterval(() => {
+        state.speed.timeLeft--;
+        updateSpeedUI();
+        if (state.speed.timeLeft <= 0) {
+          stopSpeedSprint(true);
+        }
+      }, 1000);
+    }
+
+    function stopSpeedSprint(showSummary) {
+      if (state.speed.timerId) {
+        clearInterval(state.speed.timerId);
+        state.speed.timerId = null;
+      }
+      const wasActive = state.speed.active;
+      state.speed.active = false;
+      document.getElementById('speed-start-btn').textContent = 'Start Sprint';
+
+      if (wasActive && showSummary) {
+        let isNewHigh = false;
+        if (state.speed.score > state.stats.speedHighScore) {
+          state.stats.speedHighScore = state.speed.score;
+          isNewHigh = true;
+          saveState();
+        }
+        updateSpeedUI();
+        triggerConfetti();
+        playSound('streak');
+        showModal(
+          isNewHigh ? '🏆' : '⚡',
+          isNewHigh ? 'New High Score!' : 'Time’s Up!',
+          `You scored <strong class="text-teal-600 text-lg">${state.speed.score} points</strong> in 60 seconds! High Score: <strong>${state.stats.speedHighScore}</strong>.`
+        );
+      }
+    }
+
+    function updateSpeedUI() {
+      document.getElementById('speed-timer').textContent = `${state.speed.timeLeft}s`;
+      document.getElementById('speed-score').textContent = state.speed.score;
+      document.getElementById('speed-multiplier').textContent = `${state.speed.multiplier}×`;
+      document.getElementById('speed-high-score').textContent = state.stats.speedHighScore;
+      const pct = Math.max(0, Math.min(100, (state.speed.timeLeft / 60) * 100));
+      document.getElementById('speed-progress-bar').style.width = `${pct}%`;
+    }
+
+    // Update All Live Statistics
+    function updateStatsUI() {
+      document.getElementById('stat-streak').textContent = state.stats.streak;
+      document.getElementById('stat-best-streak').textContent = state.stats.bestStreak;
+
+      const acc = state.stats.total === 0 ? 100 : Math.round((state.stats.correct / state.stats.total) * 100);
+      document.getElementById('stat-accuracy').textContent = `${acc}%`;
+      document.getElementById('stat-attempts').textContent = `(${state.stats.correct}/${state.stats.total})`;
+
+      // Count mastered cards (streak >= 3)
+      let masteredTotal = 0;
+      for (let divisor = 1; divisor <= 12; divisor++) {
+        for (let quotient = 1; quotient <= 12; quotient++) {
+          if ((state.cardData[`${divisor}_${quotient}`]?.streak || 0) >= 3) {
+            masteredTotal++;
+          }
+        }
+      }
+      document.getElementById('stat-mastered').textContent = masteredTotal;
+
+      // Active deck mastery progress bar
+      const activeDeck = getActiveDeck();
+      let deckMastered = 0;
+      activeDeck.forEach(c => {
+        if ((state.cardData[`${c.divisor}_${c.quotient}`]?.streak || 0) >= 3) deckMastered++;
+      });
+      const pct = activeDeck.length > 0 ? Math.round((deckMastered / activeDeck.length) * 100) : 0;
+      document.getElementById('stat-fourth-value').textContent = `${pct}%`;
+      document.getElementById('mastery-progress-bar').style.width = `${pct}%`;
+
+      // Missed badge count
+      const missedCount = getMissedCards().length;
+      document.getElementById('missed-count-badge').textContent = missedCount;
+    }
+
+    // Sound Toggle
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      updateSoundIcon();
+      saveState();
+      if (state.soundEnabled) playSound('flip');
+    }
+
+    function updateSoundIcon() {
+      document.getElementById('sound-icon-on').classList.toggle('hidden', !state.soundEnabled);
+      document.getElementById('sound-icon-off').classList.toggle('hidden', state.soundEnabled);
+    }
+
+    // Modal Helpers (Never uses native alert/confirm)
+    function showModal(icon, title, htmlBody, actionsHtml = null) {
+      document.getElementById('modal-icon').textContent = icon;
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = htmlBody;
+      const actions = document.getElementById('modal-actions');
+      if (actionsHtml) {
+        actions.innerHTML = actionsHtml;
+      } else {
+        actions.innerHTML = `<button onclick="closeModal()" class="btn-tactile flex-1 bg-teal-600 hover:bg-teal-700 text-white font-bold py-2.5 px-4 rounded-xl">Awesome!</button>`;
+      }
+      document.getElementById('custom-modal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('custom-modal').classList.add('hidden');
+    }
+
+    function resetProgressModal() {
+      showModal(
+        '🔄',
+        'Reset Progress?',
+        'This will clear your division streaks, mastery stars, and accuracy stats.',
+        `
+          <button onclick="closeModal()" class="btn-tactile flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 px-4 rounded-xl">Cancel</button>
+          <button onclick="confirmResetProgress()" class="btn-tactile flex-1 bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 px-4 rounded-xl">Reset All</button>
+        `
+      );
+    }
+
+    function confirmResetProgress() {
+      state.cardData = {};
+      initCardDeckData();
+      state.stats = { streak: 0, bestStreak: 0, correct: 0, total: 0, speedHighScore: 0 };
+      state.missedOnly = false;
+      saveState();
+      renderDivisorPills();
+      updateStatsUI();
+      updateSpeedUI();
+      nextCard();
+      closeModal();
+    }
+
+    // Keyboard Shortcuts
+    document.addEventListener('keydown', (e) => {
+      // Ignore if modal is open
+      if (!document.getElementById('custom-modal').classList.contains('hidden')) {
+        if (e.key === 'Escape' || e.key === 'Enter') closeModal();
+        return;
+      }
+
+      const activeTag = document.activeElement.tagName.toLowerCase();
+      const isTyping = activeTag === 'input';
+
+      if (e.code === 'Space') {
+        e.preventDefault();
+        flipCard();
+      } else if (!isTyping && state.mode === 'practice') {
+        if (e.key === '1' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          gradeCard(false);
+        } else if (e.key === '2' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          gradeCard(true);
+        }
+      }
+    });
+
+    // Lightweight Canvas Confetti Celebration
+    function triggerConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#0d9488', '#4f46e5', '#10b981', '#f59e0b', '#06b6d4'];
+      const particles = Array.from({ length: 80 }, () => ({
+        x: canvas.width / 2,
+        y: canvas.height / 2,
+        vx: (Math.random() - 0.5) * 16,
+        vy: (Math.random() - 0.7) * 16,
+        size: Math.random() * 7 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rotation: Math.random() * 360,
+        vRot: (Math.random() - 0.5) * 12
+      }));
+
+      let frame = 0;
+      function animate() {
+        frame++;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.45; // gravity
+          p.rotation += p.vRot;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rotation * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+          ctx.restore();
+        });
+
+        if (frame < 75) {
+          requestAnimationFrame(animate);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      requestAnimationFrame(animate);
+    }
+
+    // Boot Application
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderDivisorPills();
+      updateControlsVisibility();
+      initCardSwipeGestures();
+      updateStatsUI();
+      nextCard();
+    });
+  </script>
+</body>
+</html>

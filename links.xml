@@ -2,9 +2,14 @@
 <launchpad>
   <subject id="math" name="Math">
     <link>
-      <title>Times 12's Game</title>
+      <title>Multiplication 12's Game</title>
       <url>https://cfields33.github.io/kids/times12.html</url>
-      <description>Fun game to learn times tables up to 12</description>
+      <description>Fun game to learn multiplication up to 12</description>
+    </link>
+    <link>
+      <title>Division 12's Game</title>
+      <url>https://cfields33.github.io/kids/div12.html</url>
+      <description>Fun game to learn division up to 12</description>
     </link>
     <link>
       <title>Khan Academy</title>
