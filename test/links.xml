@@ -2,6 +2,11 @@
 <launchpad>
   <subject id="math" name="Math">
     <link>
+      <title>Times 12's Game</title>
+      <url>https://cfields33.github.io/kids/times12.html</url>
+      <description>Fun game to learn times tables up to 12</description>
+    </link>
+    <link>
       <title>Khan Academy</title>
       <url>https://www.khanacademy.org/math</url>
       <description>Free interactive math lessons, practice exercises, and instructional videos.</description>
