@@ -43,6 +43,11 @@
 
   <subject id="social-studies" name="Social Studies">
     <link>
+      <title>Southeast States Map</title>
+      <url>https://cfields33.github.io/kids/ss_se_states.html</url>
+      <description>Game to learn southeastern states in USA</description>
+    </link>
+    <link>
       <title>National Geographic Kids</title>
       <url>https://kids.nationalgeographic.com</url>
       <description>Geography, world cultures, history, and science articles for students.</description>
