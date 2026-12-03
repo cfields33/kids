@@ -368,13 +368,13 @@
       border-color: var(--math-100);
     }
 
-    .filter-pill[data-filter="social"] {
+    .filter-pill[data-filter="social-studies"] {
       background-color: var(--social-50);
       color: var(--social-700);
       border-color: var(--social-100);
     }
 
-    .filter-pill[data-filter="ela"] {
+    .filter-pill[data-filter="language-arts"] {
       background-color: var(--ela-50);
       color: var(--ela-700);
       border-color: var(--ela-100);
@@ -414,11 +414,11 @@
       border-color: var(--math-100);
     }
 
-    .subject-section[data-subject="social"] {
+    .subject-section[data-subject="social-studies"] {
       border-color: var(--social-100);
     }
 
-    .subject-section[data-subject="ela"] {
+    .subject-section[data-subject="language-arts"] {
       border-color: var(--ela-100);
     }
 
@@ -436,11 +436,11 @@
       background: var(--math-grad);
     }
 
-    .subject-section[data-subject="social"] .section-banner {
+    .subject-section[data-subject="social-studies"] .section-banner {
       background: var(--social-grad);
     }
 
-    .subject-section[data-subject="ela"] .section-banner {
+    .subject-section[data-subject="language-arts"] .section-banner {
       background: var(--ela-grad);
     }
 
@@ -557,17 +557,17 @@
       border-color: var(--math-300);
     }
 
-    .subject-section[data-subject="social"] .link-card {
+    .subject-section[data-subject="social-studies"] .link-card {
       border-color: var(--social-100);
     }
-    .subject-section[data-subject="social"] .link-card:hover {
+    .subject-section[data-subject="social-studies"] .link-card:hover {
       border-color: var(--social-300);
     }
 
-    .subject-section[data-subject="ela"] .link-card {
+    .subject-section[data-subject="language-arts"] .link-card {
       border-color: var(--ela-100);
     }
-    .subject-section[data-subject="ela"] .link-card:hover {
+    .subject-section[data-subject="language-arts"] .link-card:hover {
       border-color: var(--ela-300);
     }
 
@@ -608,12 +608,12 @@
       color: var(--math-600);
     }
 
-    .subject-section[data-subject="social"] .site-avatar {
+    .subject-section[data-subject="social-studies"] .site-avatar {
       background-color: var(--social-50);
       color: var(--social-600);
     }
 
-    .subject-section[data-subject="ela"] .site-avatar {
+    .subject-section[data-subject="language-arts"] .site-avatar {
       background-color: var(--ela-50);
       color: var(--ela-600);
     }
@@ -722,10 +722,10 @@
     .subject-section[data-subject="math"] .open-link {
       color: var(--math-600);
     }
-    .subject-section[data-subject="social"] .open-link {
+    .subject-section[data-subject="social-studies"] .open-link {
       color: var(--social-600);
     }
-    .subject-section[data-subject="ela"] .open-link {
+    .subject-section[data-subject="language-arts"] .open-link {
       color: var(--ela-600);
     }
 
@@ -926,47 +926,56 @@
   <script id="default-links-xml" type="application/xml">
 <?xml version="1.0" encoding="UTF-8"?>
 <launchpad>
-  <link id="math-khan" subject="math">
+  <link id="math-khan">
+    <subject>math</subject>
     <title>Khan Academy Math</title>
     <url>https://www.khanacademy.org/math</url>
     <description>Free step-by-step math video lessons, practice exercises, and mastery challenges for every grade.</description>
   </link>
-  <link id="math-ixl" subject="math">
+  <link id="math-ixl">
+    <subject>math</subject>
     <title>IXL Math</title>
     <url>https://www.ixl.com/math</url>
     <description>Interactive math skills practice with instant feedback, explanations, and visual rewards.</description>
   </link>
-  <link id="math-prodigy" subject="math">
+  <link id="math-prodigy">
+    <subject>math</subject>
     <title>Prodigy Math</title>
     <url>https://www.prodigygame.com</url>
     <description>Curriculum-aligned fantasy math adventure game where solving math problems powers spells.</description>
   </link>
-  <link id="social-natgeo" subject="social">
+  <link id="social-natgeo">
+    <subject>social-studies</subject>
     <title>National Geographic Kids</title>
     <url>https://kids.nationalgeographic.com</url>
     <description>Explore world geography, countries, ancient civilizations, wildlife, and interactive maps.</description>
   </link>
-  <link id="social-britannica" subject="social">
+  <link id="social-britannica">
+    <subject>social-studies</subject>
     <title>Britannica Kids</title>
     <url>https://kids.britannica.com</url>
     <description>Safe, kid-friendly encyclopedia articles, biographies, historical timelines, and world atlas tools.</description>
   </link>
-  <link id="social-pbs" subject="social">
+  <link id="social-pbs">
+    <subject>social-studies</subject>
     <title>PBS LearningMedia</title>
     <url>https://www.pbslearningmedia.org/subjects/social-studies/</url>
     <description>Primary source videos, interactive history lessons, civics activities, and virtual field trips.</description>
   </link>
-  <link id="ela-epic" subject="ela">
+  <link id="ela-epic">
+    <subject>language-arts</subject>
     <title>Epic! Digital Library</title>
     <url>https://www.getepic.com</url>
     <description>Thousands of digital books, audiobooks, and read-to-me stories for independent reading.</description>
   </link>
-  <link id="ela-readworks" subject="ela">
+  <link id="ela-readworks">
+    <subject>language-arts</subject>
     <title>ReadWorks</title>
     <url>https://www.readworks.org</url>
     <description>Fiction and nonfiction reading passages paired with comprehension questions and vocabulary.</description>
   </link>
-  <link id="ela-vocab" subject="ela">
+  <link id="ela-vocab">
+    <subject>language-arts</subject>
     <title>Vocabulary.com</title>
     <url>https://www.vocabulary.com</url>
     <description>Adaptive word learning games, friendly dictionary definitions, and custom spelling lists.</description>
@@ -1074,8 +1083,8 @@
         <div class="filter-pills" role="tablist" aria-label="Filter by subject">
           <button type="button" class="filter-pill active" data-filter="all">All Subjects</button>
           <button type="button" class="filter-pill" data-filter="math">Math</button>
-          <button type="button" class="filter-pill" data-filter="social">Social Studies</button>
-          <button type="button" class="filter-pill" data-filter="ela">Language Arts</button>
+          <button type="button" class="filter-pill" data-filter="social-studies">Social Studies</button>
+          <button type="button" class="filter-pill" data-filter="language-arts">Language Arts</button>
         </div>
       </div>
     </div>
@@ -1135,7 +1144,7 @@
       </section>
 
       <!-- Social Studies Section -->
-      <section id="section-social" class="subject-section" data-subject="social">
+      <section id="section-social-studies" class="subject-section" data-subject="social-studies">
         <div class="section-banner">
           <div class="banner-left">
             <div class="banner-icon" aria-hidden="true">
@@ -1148,12 +1157,12 @@
             <div>
               <div class="banner-title-row">
                 <h2 class="banner-title">Social Studies</h2>
-                <span id="count-social" class="count-pill">0</span>
+                <span id="count-social-studies" class="count-pill">0</span>
               </div>
               <p class="banner-desc">World history, geography, cultures, civics &amp; exploration</p>
             </div>
           </div>
-          <button type="button" class="btn-banner-add" data-quick-add="social">
+          <button type="button" class="btn-banner-add" data-quick-add="social-studies">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
               <line x1="12" y1="5" x2="12" y2="19"></line>
               <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -1161,11 +1170,11 @@
             <span>Add Social Studies Link</span>
           </button>
         </div>
-        <div id="grid-social" class="cards-grid"></div>
+        <div id="grid-social-studies" class="cards-grid"></div>
       </section>
 
       <!-- Language Arts Section -->
-      <section id="section-ela" class="subject-section" data-subject="ela">
+      <section id="section-language-arts" class="subject-section" data-subject="language-arts">
         <div class="section-banner">
           <div class="banner-left">
             <div class="banner-icon" aria-hidden="true">
@@ -1177,12 +1186,12 @@
             <div>
               <div class="banner-title-row">
                 <h2 class="banner-title">Language Arts</h2>
-                <span id="count-ela" class="count-pill">0</span>
+                <span id="count-language-arts" class="count-pill">0</span>
               </div>
               <p class="banner-desc">Reading comprehension, digital libraries, vocabulary &amp; writing</p>
             </div>
           </div>
-          <button type="button" class="btn-banner-add" data-quick-add="ela">
+          <button type="button" class="btn-banner-add" data-quick-add="language-arts">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
               <line x1="12" y1="5" x2="12" y2="19"></line>
               <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -1190,7 +1199,7 @@
             <span>Add Language Arts Link</span>
           </button>
         </div>
-        <div id="grid-ela" class="cards-grid"></div>
+        <div id="grid-language-arts" class="cards-grid"></div>
       </section>
 
     </div>
@@ -1221,8 +1230,8 @@
             <label for="linkSubject" class="form-label">Subject Category</label>
             <select id="linkSubject" class="form-control" required>
               <option value="math">Math</option>
-              <option value="social">Social Studies</option>
-              <option value="ela">Language Arts</option>
+              <option value="social-studies">Social Studies</option>
+              <option value="language-arts">Language Arts</option>
             </select>
           </div>
 
@@ -1330,7 +1339,8 @@
   <!-- Application Logic -->
   <script>
     (function () {
-      const STORAGE_KEY = 'student_launchpad_xml_v2';
+      const STORAGE_KEY = 'student_launchpad_xml_v3';
+      const SUBJECT_KEYS = ['math', 'social-studies', 'language-arts'];
       let links = [];
       let currentFilter = 'all';
       let searchQuery = '';
@@ -1346,18 +1356,18 @@
 
       const grids = {
         math: document.getElementById('grid-math'),
-        social: document.getElementById('grid-social'),
-        ela: document.getElementById('grid-ela'),
+        'social-studies': document.getElementById('grid-social-studies'),
+        'language-arts': document.getElementById('grid-language-arts'),
       };
       const sections = {
         math: document.getElementById('section-math'),
-        social: document.getElementById('section-social'),
-        ela: document.getElementById('section-ela'),
+        'social-studies': document.getElementById('section-social-studies'),
+        'language-arts': document.getElementById('section-language-arts'),
       };
       const counts = {
         math: document.getElementById('count-math'),
-        social: document.getElementById('count-social'),
-        ela: document.getElementById('count-ela'),
+        'social-studies': document.getElementById('count-social-studies'),
+        'language-arts': document.getElementById('count-language-arts'),
       };
 
       // Modals
@@ -1428,7 +1438,103 @@
           .replace(/'/g, '&#39;');
       }
 
-      // Parse XML string into link objects
+      // Normalize subject strings (case-insensitive, stripping spaces/underscores/hyphens)
+      function normalizeSubject(raw) {
+        if (!raw) return null;
+        const cleaned = String(raw).trim().toLowerCase().replace(/[\s_-]+/g, '');
+        if (!cleaned) return null;
+
+        if (cleaned === 'math' || cleaned === 'mathematics') {
+          return 'math';
+        }
+        if (
+          cleaned === 'socialstudies' ||
+          cleaned === 'social' ||
+          cleaned === 'history' ||
+          cleaned === 'geography' ||
+          cleaned === 'civics'
+        ) {
+          return 'social-studies';
+        }
+        if (
+          cleaned === 'languagearts' ||
+          cleaned === 'ela' ||
+          cleaned === 'english' ||
+          cleaned === 'reading' ||
+          cleaned === 'writing' ||
+          cleaned === 'literacy' ||
+          cleaned === 'vocabulary'
+        ) {
+          return 'language-arts';
+        }
+        return null;
+      }
+
+      // Resolve subject for a given XML node using strict priority order:
+      // 1) Child tags (<subject>, <category>, <section>, <topic>)
+      // 2) Attributes on the link element (subject, category, section, type)
+      // 3) Ancestor parent element tag name or parent attributes (name, title, id, subject, category, type)
+      // 4) Default to "math" only if none match
+      function resolveNodeSubject(node) {
+        const subjectChildTags = ['subject', 'category', 'section', 'topic'];
+        for (const tag of subjectChildTags) {
+          const child = Array.from(node.children || []).find(
+            (el) => el.tagName && el.tagName.toLowerCase() === tag
+          );
+          if (child && child.textContent) {
+            const match = normalizeSubject(child.textContent);
+            if (match) return match;
+          }
+        }
+
+        const linkAttrs = ['subject', 'category', 'section', 'type'];
+        for (const attr of linkAttrs) {
+          const val = node.getAttribute(attr);
+          if (val) {
+            const match = normalizeSubject(val);
+            if (match) return match;
+          }
+        }
+
+        let parent = node.parentElement;
+        const parentAttrs = ['name', 'title', 'id', 'subject', 'category', 'type'];
+        while (parent) {
+          const tagMatch = normalizeSubject(parent.tagName);
+          if (tagMatch) return tagMatch;
+
+          for (const attr of parentAttrs) {
+            const val = parent.getAttribute(attr);
+            if (val) {
+              const attrMatch = normalizeSubject(val);
+              if (attrMatch) return attrMatch;
+            }
+          }
+          parent = parent.parentElement;
+        }
+
+        return 'math';
+      }
+
+      // Helper to read text from candidate child tags or element attributes
+      function extractFieldValue(node, childTagNames, attrNames) {
+        for (const tag of childTagNames) {
+          const child = Array.from(node.children || []).find(
+            (el) => el.tagName && el.tagName.toLowerCase() === tag
+          );
+          if (child && child.textContent && child.textContent.trim()) {
+            return child.textContent.trim();
+          }
+        }
+        for (const attr of attrNames) {
+          const val = node.getAttribute(attr);
+          if (val && val.trim()) {
+            return val.trim();
+          }
+        }
+        return '';
+      }
+
+      // Parse XML string supporting both nested category containers and flat link elements
       function parseXmlString(xmlText) {
         const parser = new DOMParser();
         const doc = parser.parseFromString(xmlText, 'application/xml');
@@ -1437,23 +1543,25 @@
           throw new Error('Invalid XML syntax');
         }
 
-        const validSubjects = ['math', 'social', 'ela'];
-        const nodes = Array.from(doc.querySelectorAll('launchpad > link, link'));
+        const candidateNodes = Array.from(doc.querySelectorAll('link, site, item'));
+        // Filter out wrapper elements that merely contain child <link>/<site>/<item> elements
+        const leafLinkNodes = candidateNodes.filter(
+          (el) => !el.querySelector('link, site, item')
+        );
+
         const parsedLinks = [];
 
-        nodes.forEach((node, idx) => {
-          const subjectAttr = (node.getAttribute('subject') || '').trim().toLowerCase();
-          const subjectTag = (node.querySelector('subject')?.textContent || '').trim().toLowerCase();
-          const subject = validSubjects.includes(subjectAttr)
-            ? subjectAttr
-            : validSubjects.includes(subjectTag)
-            ? subjectTag
-            : 'math';
-
-          const title = (node.querySelector('title')?.textContent || '').trim();
-          const rawUrl = (node.querySelector('url')?.textContent || '').trim();
-          const description = (node.querySelector('description')?.textContent || '').trim();
-          const id = (node.getAttribute('id') || '').trim() || `link-${idx}-${Date.now()}`;
+        leafLinkNodes.forEach((node, idx) => {
+          const subject = resolveNodeSubject(node);
+          const title = extractFieldValue(node, ['title', 'name'], ['title', 'name']);
+          const rawUrl = extractFieldValue(node, ['url', 'href', 'link'], ['url', 'href']);
+          const description = extractFieldValue(
+            node,
+            ['description', 'desc', 'note'],
+            ['description', 'desc']
+          );
+          const id =
+            (node.getAttribute('id') || '').trim() || `link-${idx}-${Date.now()}`;
 
           if (title && rawUrl) {
             parsedLinks.push({
@@ -1467,17 +1575,18 @@
         });
 
         if (parsedLinks.length === 0) {
-          throw new Error('No <link> entries found in XML');
+          throw new Error('No <link>, <site>, or <item> entries found in XML');
         }
 
         return parsedLinks;
       }
 
-      // Serialize current links array back to clean XML
+      // Serialize current links array back to clean XML with explicit <subject> child tags
       function serializeToXml(linkList) {
         const lines = ['<?xml version="1.0" encoding="UTF-8"?>', '<launchpad>'];
         linkList.forEach((item) => {
-          lines.push(`  <link id="${escapeXml(item.id)}" subject="${escapeXml(item.subject)}">`);
+          lines.push(`  <link id="${escapeXml(item.id)}">`);
+          lines.push(`    <subject>${escapeXml(item.subject)}</subject>`);
           lines.push(`    <title>${escapeXml(item.title)}</title>`);
           lines.push(`    <url>${escapeXml(item.url)}</url>`);
           lines.push(`    <description>${escapeXml(item.description)}</description>`);
@@ -1510,14 +1619,14 @@
 
         if (!isFileProtocol || forceRemoteFetch) {
           try {
-            const response = await fetch('./links.xml', { cache: 'no-store' });
+            const response = await fetch('./links.xml?t=' + Date.now(), { cache: 'no-store' });
             if (!response.ok) {
               throw new Error(`HTTP ${response.status}`);
             }
             const xmlText = await response.text();
             links = parseXmlString(xmlText);
             persistToLocalStorage();
-            setStatus(true, 'Loaded from ./links.xml');
+            setStatus(true, `Loaded from ./links.xml (${links.length} links)`);
             renderDashboard();
             if (forceRemoteFetch) showToast('Reloaded from ./links.xml');
             return;
@@ -1534,7 +1643,7 @@
           const cachedXml = localStorage.getItem(STORAGE_KEY);
           if (cachedXml) {
             links = parseXmlString(cachedXml);
-            setStatus(false, 'Local / Embedded Mode — save links.xml alongside index.html when hosting');
+            setStatus(false, 'Saved Edits (Local) — download links.xml to update repo');
             renderDashboard();
             return;
           }
@@ -1544,7 +1653,7 @@
 
         // 3. Final guaranteed fallback: Embedded XML inside index.html
         links = loadEmbeddedXml();
-        setStatus(false, 'Local / Embedded Mode — save links.xml alongside index.html when hosting');
+        setStatus(false, 'Local / Embedded Defaults — save links.xml alongside index.html when hosting');
         renderDashboard();
       }
 
@@ -1553,7 +1662,7 @@
         const query = searchQuery.trim().toLowerCase();
         let totalVisibleCards = 0;
 
-        ['math', 'social', 'ela'].forEach((subject) => {
+        SUBJECT_KEYS.forEach((subject) => {
           const grid = grids[subject];
           const section = sections[subject];
           const countEl = counts[subject];
@@ -1873,7 +1982,7 @@
         } catch (e) {}
         links = loadEmbeddedXml();
         xmlOutputTextarea.value = serializeToXml(links);
-        setStatus(false, 'Local / Embedded Mode — save links.xml alongside index.html when hosting');
+        setStatus(false, 'Local / Embedded Defaults — save links.xml alongside index.html when hosting');
         renderDashboard();
         showToast('Restored default school links');
       });
