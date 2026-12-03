@@ -1,33 +1,1008 @@
-<!-- ... existing code ... -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Learning Launchpad</title>
+  <style>
+    /* ==========================================================================
+       1. Design Tokens & Reset (100% Self-Contained, Zero External Dependencies)
+       ========================================================================== */
+    :root {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text-main: #0f172a;
+      --text-body: #334155;
+      --text-muted: #64748b;
+      --border-light: #e2e8f0;
+
+      /* Primary Brand */
+      --indigo-50: #eef2ff;
+      --indigo-100: #e0e7ff;
+      --indigo-500: #6366f1;
+      --indigo-600: #4f46e5;
+      --indigo-700: #4338ca;
+
+      /* Math Theme (Blue) */
+      --math-50: #eff6ff;
+      --math-100: #dbeafe;
+      --math-300: #93c5fd;
+      --math-600: #2563eb;
+      --math-700: #1d4ed8;
+      --math-grad: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+
+      /* Social Studies Theme (Emerald / Teal) */
+      --social-50: #ecfdf5;
+      --social-100: #d1fae5;
+      --social-300: #6ee7b7;
+      --social-600: #059669;
+      --social-700: #047857;
+      --social-grad: linear-gradient(135deg, #059669 0%, #0d9488 100%);
+
+      /* Language Arts Theme (Amber / Orange) */
+      --ela-50: #fffbeb;
+      --ela-100: #fef3c7;
+      --ela-300: #fcd34d;
+      --ela-600: #d97706;
+      --ela-700: #b45309;
+      --ela-grad: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+
+      /* Danger / Rose */
+      --rose-50: #fff1f2;
+      --rose-100: #ffe4e6;
+      --rose-600: #e11d48;
+      --rose-700: #be123c;
+
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 24px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
+      --shadow-modal: 0 24px 48px -12px rgba(15, 23, 42, 0.25);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Enforce explicit SVG sizing globally so icons never blow up */
+    svg {
+      display: inline-block;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       2. Sticky Header & Toolbar
+       ========================================================================== */
+    .app-header {
+      background-color: var(--bg-card);
+      border-bottom: 1px solid var(--border-light);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .header-inner {
+      padding-top: 16px;
+      padding-bottom: 14px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #4f46e5 0%, #9333ea 55%, #ec4899 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 14px rgba(79, 70, 229, 0.25);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .brand-subtitle {
+      margin: 2px 0 0 0;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Status Pill & Action Bar */
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      max-width: 100%;
+    }
+
+    .status-badge.status-live {
+      background-color: var(--social-50);
+      color: var(--social-700);
+      border-color: var(--social-300);
+    }
+
+    .status-badge.status-local {
+      background-color: var(--ela-50);
+      color: var(--ela-700);
+      border-color: var(--ela-300);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .status-live .status-dot {
+      background-color: var(--social-600);
+    }
+
+    .status-local .status-dot {
+      background-color: var(--ela-600);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background-color: var(--indigo-600);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--indigo-700);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-subtle);
+      color: var(--text-body);
+      border-color: var(--border-light);
+    }
+
+    .btn-secondary:hover {
+      background-color: #e2e8f0;
+      color: var(--text-main);
+    }
+
+    .btn-danger {
+      background-color: var(--rose-600);
+      color: #ffffff;
+    }
+
+    .btn-danger:hover {
+      background-color: var(--rose-700);
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.78rem;
+      border-radius: 10px;
+    }
+
+    /* Search & Filter Row */
+    .header-filters {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--bg-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1 1 280px;
+      max-width: 440px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #94a3b8;
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 9px 36px 9px 36px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-light);
+      background-color: var(--bg-subtle);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.88rem;
+      transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .search-input::placeholder {
+      color: #94a3b8;
+    }
+
+    .search-input:focus {
+      outline: none;
+      background-color: #ffffff;
+      border-color: var(--indigo-500);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.16);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      padding: 4px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .search-clear:hover {
+      color: var(--text-main);
+      background-color: #e2e8f0;
+    }
+
+    .filter-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .filter-pill {
+      padding: 7px 14px;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .filter-pill[data-filter="all"] {
+      background-color: var(--bg-subtle);
+      color: var(--text-body);
+      border-color: var(--border-light);
+    }
+
+    .filter-pill[data-filter="math"] {
+      background-color: var(--math-50);
+      color: var(--math-700);
+      border-color: var(--math-100);
+    }
+
+    .filter-pill[data-filter="social"] {
+      background-color: var(--social-50);
+      color: var(--social-700);
+      border-color: var(--social-100);
+    }
+
+    .filter-pill[data-filter="ela"] {
+      background-color: var(--ela-50);
+      color: var(--ela-700);
+      border-color: var(--ela-100);
+    }
+
+    .filter-pill.active {
+      background-color: var(--text-main) !important;
+      color: #ffffff !important;
+      border-color: var(--text-main) !important;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ==========================================================================
+       3. Main Content & Subject Sections
+       ========================================================================== */
+    .main-content {
+      flex: 1;
+      padding-top: 28px;
+      padding-bottom: 40px;
+    }
+
+    .sections-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .subject-section {
+      background-color: var(--bg-card);
+      border-radius: var(--radius-xl);
+      border: 2px solid var(--border-light);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .subject-section[data-subject="math"] {
+      border-color: var(--math-100);
+    }
+
+    .subject-section[data-subject="social"] {
+      border-color: var(--social-100);
+    }
+
+    .subject-section[data-subject="ela"] {
+      border-color: var(--ela-100);
+    }
+
+    .section-banner {
+      padding: 16px 22px;
+      color: #ffffff;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .subject-section[data-subject="math"] .section-banner {
+      background: var(--math-grad);
+    }
+
+    .subject-section[data-subject="social"] .section-banner {
+      background: var(--social-grad);
+    }
+
+    .subject-section[data-subject="ela"] .section-banner {
+      background: var(--ela-grad);
+    }
+
+    .banner-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .banner-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background-color: rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .banner-title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .banner-title {
+      margin: 0;
+      font-size: 1.18rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .count-pill {
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background-color: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    .banner-desc {
+      margin: 2px 0 0 0;
+      font-size: 0.8rem;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .btn-banner-add {
+      background-color: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 7px 13px;
+      border-radius: 11px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-banner-add:hover {
+      background-color: rgba(255, 255, 255, 0.3);
+    }
+
+    /* Responsive Cards Grid */
+    .cards-grid {
+      padding: 20px 22px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 960px) {
+      .cards-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 620px) {
+      .cards-grid {
+        grid-template-columns: 1fr;
+        padding: 16px;
+      }
+      .section-banner {
+        padding: 14px 16px;
+      }
+    }
+
+    /* Individual Link Card */
+    .link-card {
+      background-color: var(--bg-card);
+      border: 2px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .link-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .subject-section[data-subject="math"] .link-card {
+      border-color: var(--math-100);
+    }
+    .subject-section[data-subject="math"] .link-card:hover {
+      border-color: var(--math-300);
+    }
+
+    .subject-section[data-subject="social"] .link-card {
+      border-color: var(--social-100);
+    }
+    .subject-section[data-subject="social"] .link-card:hover {
+      border-color: var(--social-300);
+    }
+
+    .subject-section[data-subject="ela"] .link-card {
+      border-color: var(--ela-100);
+    }
+    .subject-section[data-subject="ela"] .link-card:hover {
+      border-color: var(--ela-300);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card-link-main {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .site-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.05rem;
+      flex-shrink: 0;
+      border: 1px solid var(--border-light);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .subject-section[data-subject="math"] .site-avatar {
+      background-color: var(--math-50);
+      color: var(--math-600);
+    }
+
+    .subject-section[data-subject="social"] .site-avatar {
+      background-color: var(--social-50);
+      color: var(--social-600);
+    }
+
+    .subject-section[data-subject="ela"] .site-avatar {
+      background-color: var(--ela-50);
+      color: var(--ela-600);
+    }
+
+    .site-favicon {
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
+    }
+
+    .site-monogram {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .site-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .site-title {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-link-main:hover .site-title {
+      color: var(--indigo-600);
+    }
+
+    .site-host {
+      margin: 2px 0 0 0;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      padding: 6px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background-color: var(--indigo-50);
+      color: var(--indigo-600);
+    }
+
+    .icon-btn.delete:hover {
+      background-color: var(--rose-50);
+      color: var(--rose-600);
+    }
+
+    .card-desc {
+      margin: 12px 0 0 0;
+      font-size: 0.85rem;
+      color: var(--text-body);
+      line-height: 1.48;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-footer {
+      margin-top: 14px;
+      padding-top: 11px;
+      border-top: 1px solid var(--bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .open-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .subject-section[data-subject="math"] .open-link {
+      color: var(--math-600);
+    }
+    .subject-section[data-subject="social"] .open-link {
+      color: var(--social-600);
+    }
+    .subject-section[data-subject="ela"] .open-link {
+      color: var(--ela-600);
+    }
+
+    .open-link:hover {
+      text-decoration: underline;
+    }
+
+    /* Empty States */
+    .empty-section {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 28px 16px;
+      border: 2px dashed var(--border-light);
+      border-radius: var(--radius-lg);
+      background-color: var(--bg-page);
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    .empty-search {
+      text-align: center;
+      padding: 48px 20px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .empty-search h2 {
+      margin: 12px 0 6px 0;
+      font-size: 1.15rem;
+      color: var(--text-main);
+    }
+
+    .empty-search p {
+      margin: 0 0 16px 0;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       4. Modals & Dialogs
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background-color: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      background-color: var(--bg-card);
+      border-radius: var(--radius-xl);
+      width: 100%;
+      max-width: 480px;
+      box-shadow: var(--shadow-modal);
+      border: 1px solid var(--border-light);
+      overflow: hidden;
+    }
+
+    .modal-card.modal-lg {
+      max-width: 620px;
+    }
+
+    .modal-header {
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .modal-body {
+      padding: 20px 22px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-light);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+
+    .form-control:focus {
+      outline: none;
+      background-color: #ffffff;
+      border-color: var(--indigo-500);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.16);
+    }
+
+    textarea.form-control {
+      resize: vertical;
+      min-height: 72px;
+    }
+
+    .xml-viewer {
+      width: 100%;
+      height: 250px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-light);
+      background-color: #0f172a;
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      white-space: pre;
+      overflow: auto;
+    }
+
+    .modal-footer {
+      padding: 14px 22px;
+      background-color: var(--bg-page);
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* ==========================================================================
+       5. Footer & Toast Notification
+       ========================================================================== */
+    .app-footer {
+      text-align: center;
+      padding: 20px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 60;
+      background-color: var(--text-main);
+      color: #ffffff;
+      padding: 11px 16px;
+      border-radius: 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #34d399;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Embedded Default XML Data (Guarantees instant loading offline, via file://, or before ./links.xml is uploaded) -->
+  <script id="default-links-xml" type="application/xml">
+<?xml version="1.0" encoding="UTF-8"?>
+<launchpad>
+  <link id="math-khan" subject="math">
+    <title>Khan Academy Math</title>
+    <url>https://www.khanacademy.org/math</url>
+    <description>Free step-by-step math video lessons, practice exercises, and mastery challenges for every grade.</description>
+  </link>
+  <link id="math-ixl" subject="math">
+    <title>IXL Math</title>
+    <url>https://www.ixl.com/math</url>
+    <description>Interactive math skills practice with instant feedback, explanations, and visual rewards.</description>
+  </link>
+  <link id="math-prodigy" subject="math">
+    <title>Prodigy Math</title>
+    <url>https://www.prodigygame.com</url>
+    <description>Curriculum-aligned fantasy math adventure game where solving math problems powers spells.</description>
+  </link>
+  <link id="social-natgeo" subject="social">
+    <title>National Geographic Kids</title>
+    <url>https://kids.nationalgeographic.com</url>
+    <description>Explore world geography, countries, ancient civilizations, wildlife, and interactive maps.</description>
+  </link>
+  <link id="social-britannica" subject="social">
+    <title>Britannica Kids</title>
+    <url>https://kids.britannica.com</url>
+    <description>Safe, kid-friendly encyclopedia articles, biographies, historical timelines, and world atlas tools.</description>
+  </link>
+  <link id="social-pbs" subject="social">
+    <title>PBS LearningMedia</title>
+    <url>https://www.pbslearningmedia.org/subjects/social-studies/</url>
+    <description>Primary source videos, interactive history lessons, civics activities, and virtual field trips.</description>
+  </link>
+  <link id="ela-epic" subject="ela">
+    <title>Epic! Digital Library</title>
+    <url>https://www.getepic.com</url>
+    <description>Thousands of digital books, audiobooks, and read-to-me stories for independent reading.</description>
+  </link>
+  <link id="ela-readworks" subject="ela">
+    <title>ReadWorks</title>
+    <url>https://www.readworks.org</url>
+    <description>Fiction and nonfiction reading passages paired with comprehension questions and vocabulary.</description>
+  </link>
+  <link id="ela-vocab" subject="ela">
+    <title>Vocabulary.com</title>
+    <url>https://www.vocabulary.com</url>
+    <description>Adaptive word learning games, friendly dictionary definitions, and custom spelling lists.</description>
+  </link>
+</launchpad>
+  </script>
+
+  <!-- Sticky Header -->
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="header-top">
+        <!-- Brand -->
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/>
+              <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/>
+              <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/>
+              <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>
+            </svg>
+          </div>
           <div>
-            <div class="flex flex-wrap items-center gap-2">
-              <h1 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
-                Student Launchpad
-              </h1>
-              <!-- Repository XML Connection Badge -->
-              <span
-                id="xmlStatusBadge"
-                class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200/80"
-              >
-                <span id="xmlStatusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
-                <span id="xmlStatusText">Loading ./links.xml...</span>
-              </span>
-            </div>
-            <p class="text-xs sm:text-sm text-slate-500 font-medium">
-              Directly linked to <code id="xmlPathLabel" class="font-mono text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded-md text-xs">./links.xml</code> in your repository
-            </p>
+            <h1 class="brand-title">Student Launchpad</h1>
+            <p class="brand-subtitle">Math, Social Studies &amp; Language Arts school resources</p>
           </div>
         </div>
 
-        <!-- Primary Repository Actions -->
-        <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
-          <button
-            id="reloadXmlBtn"
-            type="button"
-            class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 font-semibold text-sm transition-all cursor-pointer"
-            title="Re-fetch ./links.xml from the repository"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <!-- XML & Link Action Controls -->
+        <div class="toolbar-actions">
+          <span id="xmlStatusBadge" class="status-badge status-local" title="Data source status">
+            <span class="status-dot"></span>
+            <span id="xmlStatusText">Initializing...</span>
+          </span>
+
+          <button id="reloadXmlBtn" type="button" class="btn btn-secondary" title="Attempt to reload ./links.xml">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="23 4 23 10 17 10"></polyline>
               <polyline points="1 20 1 14 7 14"></polyline>
               <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
@@ -35,262 +1010,340 @@
             <span>Reload XML</span>
           </button>
 
-          <button
-            id="openAddModalBtn"
-            type="button"
-            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-semibold text-sm shadow-sm shadow-indigo-200 transition-all cursor-pointer"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <button id="importXmlBtn" type="button" class="btn btn-secondary" title="Load a local links.xml file from your computer">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            <span>Import links.xml</span>
+          </button>
+          <input id="xmlFileInput" type="file" accept=".xml,text/xml" class="hidden" />
+
+          <button id="addWebsiteBtn" type="button" class="btn btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
               <line x1="12" y1="5" x2="12" y2="19"></line>
               <line x1="5" y1="12" x2="19" y2="12"></line>
             </svg>
             <span>Add Website</span>
           </button>
 
-          <button
-            id="exportXmlBtn"
-            type="button"
-            class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200/80 font-semibold text-sm transition-all cursor-pointer"
-            title="Download updated links.xml to commit to your repository"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-              <polyline points="7 10 12 15 17 10"/>
-              <line x1="12" y1="15" x2="12" y2="3"/>
+          <button id="downloadXmlBtn" type="button" class="btn btn-secondary" title="Download links.xml to save alongside index.html">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
             </svg>
             <span>Download links.xml</span>
           </button>
 
-          <button
-            id="openXmlGuideBtn"
-            type="button"
-            class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 font-semibold text-sm transition-all cursor-pointer"
-            title="Inspect or copy the XML markup"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <button id="viewXmlBtn" type="button" class="btn btn-secondary" title="Inspect, copy XML, or download standalone HTML">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="16 18 22 12 16 6"></polyline>
               <polyline points="8 6 2 12 8 18"></polyline>
             </svg>
-            <span class="hidden sm:inline">View XML</span>
+            <span>View / Copy XML</span>
           </button>
         </div>
       </div>
-<!-- ... existing code ... -->
-  <!-- Main Content Container -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
 
-    <!-- Repository XML Connection Error / Setup Banner (Hidden when ./links.xml loads successfully) -->
-    <div id="xmlErrorBanner" class="hidden rounded-3xl bg-amber-50 border border-amber-200 p-5 sm:p-6 shadow-xs">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div class="flex items-start gap-3.5">
-          <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="10"></circle>
-              <line x1="12" y1="8" x2="12" y2="12"></line>
-              <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      <!-- Search & Filter Pills -->
+      <div class="header-filters">
+        <div class="search-box">
+          <span class="search-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
-          </div>
-          <div>
-            <h2 class="font-display text-base sm:text-lg font-bold text-amber-950">
-              Could not load <code id="bannerXmlPath" class="font-mono bg-amber-100/80 px-1.5 py-0.5 rounded text-sm">./links.xml</code>
-            </h2>
-            <p id="xmlErrorDetail" class="text-xs sm:text-sm text-amber-900/90 mt-1 leading-relaxed">
-              Ensure <strong>links.xml</strong> is committed in the same repository directory as <strong>index.html</strong> and served over HTTP/HTTPS (such as GitHub Pages, Vercel, or a local dev server).
-            </p>
-          </div>
+          </span>
+          <input
+            id="searchInput"
+            type="text"
+            class="search-input"
+            placeholder="Search websites, subjects, or keywords..."
+            aria-label="Search websites"
+          />
+          <button id="clearSearchBtn" type="button" class="search-clear hidden" aria-label="Clear search">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
         </div>
-        <div class="flex flex-wrap items-center gap-2 shrink-0">
-          <button
-            id="downloadStarterXmlBtn"
-            type="button"
-            class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs sm:text-sm shadow-xs transition-colors cursor-pointer"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-              <polyline points="7 10 12 15 17 10"/>
-              <line x1="12" y1="15" x2="12" y2="3"/>
-            </svg>
-            <span>Download starter links.xml</span>
-          </button>
-          <button
-            id="bannerRetryBtn"
-            type="button"
-            class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-amber-100/60 text-amber-900 border border-amber-300 font-semibold text-xs sm:text-sm transition-colors cursor-pointer"
-          >
-            Retry
-          </button>
+
+        <div class="filter-pills" role="tablist" aria-label="Filter by subject">
+          <button type="button" class="filter-pill active" data-filter="all">All Subjects</button>
+          <button type="button" class="filter-pill" data-filter="math">Math</button>
+          <button type="button" class="filter-pill" data-filter="social">Social Studies</button>
+          <button type="button" class="filter-pill" data-filter="ela">Language Arts</button>
         </div>
       </div>
     </div>
+  </header>
 
-    <!-- Empty Search State (Hidden by default) -->
-    <div id="emptySearchState" class="hidden bg-white rounded-3xl border border-slate-200/80 p-10 text-center shadow-xs">
-<!-- ... existing code ... -->
-  <!-- Footer -->
-  <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400">
-    <p>
-      Reading live links from <strong id="footerXmlPath" class="text-slate-600 font-mono">./links.xml</strong> in your repository. Edit <strong class="text-slate-600">links.xml</strong> and push to update all students automatically.
-    </p>
-  </footer>
-<!-- ... existing code ... -->
-  <!-- XML Preview & Copy Modal -->
-  <div id="xmlGuideModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
-    <div class="bg-white rounded-3xl max-w-xl w-full shadow-2xl border border-slate-100 overflow-hidden">
-      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-        <div>
-          <h3 class="font-display text-lg font-bold text-slate-900">Repository links.xml</h3>
-          <p class="text-xs text-slate-500">Commit this file next to index.html in your repository</p>
+  <!-- Main Content -->
+  <main class="container main-content">
+    <!-- Empty Search State -->
+    <div id="emptySearchState" class="empty-search hidden">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <h2>No matching websites found</h2>
+      <p>Try searching for a different keyword or add a new website to your launchpad.</p>
+      <button id="resetFiltersBtn" type="button" class="btn btn-primary">Show All Websites</button>
+    </div>
+
+    <!-- Subject Sections -->
+    <div id="sectionsContainer" class="sections-stack">
+
+      <!-- Math Section -->
+      <section id="section-math" class="subject-section" data-subject="math">
+        <div class="section-banner">
+          <div class="banner-left">
+            <div class="banner-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+                <line x1="8" y1="6" x2="16" y2="6"></line>
+                <line x1="16" y1="14" x2="16" y2="18"></line>
+                <path d="M16 10h.01"></path>
+                <path d="M12 10h.01"></path>
+                <path d="M8 10h.01"></path>
+                <path d="M12 14h.01"></path>
+                <path d="M8 14h.01"></path>
+                <path d="M12 18h.01"></path>
+                <path d="M8 18h.01"></path>
+              </svg>
+            </div>
+            <div>
+              <div class="banner-title-row">
+                <h2 class="banner-title">Math</h2>
+                <span id="count-math" class="count-pill">0</span>
+              </div>
+              <p class="banner-desc">Numbers, problem solving, geometry &amp; interactive math games</p>
+            </div>
+          </div>
+          <button type="button" class="btn-banner-add" data-quick-add="math">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>Add Math Link</span>
+          </button>
         </div>
-        <button id="closeXmlGuideModalBtn" type="button" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <div id="grid-math" class="cards-grid"></div>
+      </section>
+
+      <!-- Social Studies Section -->
+      <section id="section-social" class="subject-section" data-subject="social">
+        <div class="section-banner">
+          <div class="banner-left">
+            <div class="banner-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="2" y1="12" x2="22" y2="12"></line>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+              </svg>
+            </div>
+            <div>
+              <div class="banner-title-row">
+                <h2 class="banner-title">Social Studies</h2>
+                <span id="count-social" class="count-pill">0</span>
+              </div>
+              <p class="banner-desc">World history, geography, cultures, civics &amp; exploration</p>
+            </div>
+          </div>
+          <button type="button" class="btn-banner-add" data-quick-add="social">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>Add Social Studies Link</span>
+          </button>
+        </div>
+        <div id="grid-social" class="cards-grid"></div>
+      </section>
+
+      <!-- Language Arts Section -->
+      <section id="section-ela" class="subject-section" data-subject="ela">
+        <div class="section-banner">
+          <div class="banner-left">
+            <div class="banner-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+              </svg>
+            </div>
+            <div>
+              <div class="banner-title-row">
+                <h2 class="banner-title">Language Arts</h2>
+                <span id="count-ela" class="count-pill">0</span>
+              </div>
+              <p class="banner-desc">Reading comprehension, digital libraries, vocabulary &amp; writing</p>
+            </div>
+          </div>
+          <button type="button" class="btn-banner-add" data-quick-add="ela">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>Add Language Arts Link</span>
+          </button>
+        </div>
+        <div id="grid-ela" class="cards-grid"></div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    Self-contained Student Learning Launchpad &bull; Works offline, locally via <code>file://</code>, or hosted alongside <code>./links.xml</code>
+  </footer>
+
+  <!-- Add / Edit Link Modal -->
+  <div id="linkModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="linkModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="linkModalTitle" class="modal-title">Add School Website</h3>
+        <button id="closeLinkModalBtn" type="button" class="icon-btn" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
           </svg>
         </button>
       </div>
+      <form id="linkForm">
+        <div class="modal-body">
+          <input type="hidden" id="editLinkId" value="" />
 
-      <div class="p-6 space-y-4">
-        <div class="p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-100 text-xs text-indigo-900 leading-relaxed">
-          <strong>Single Source of Truth:</strong> Whenever this page loads, it fetches <code id="modalXmlPath" class="font-mono bg-white px-1.5 py-0.5 rounded border border-indigo-200">./links.xml</code> directly from your repository. Use the UI to add/edit links, then copy or download the updated <code class="font-mono bg-white px-1.5 py-0.5 rounded border border-indigo-200">links.xml</code> and commit it to your repo.
-        </div>
-
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Generated links.xml</span>
-            <button
-              id="copyXmlSchemaBtn"
-              type="button"
-              class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition-colors cursor-pointer"
-            >
-              Copy XML
-            </button>
+          <div class="form-group">
+            <label for="linkSubject" class="form-label">Subject Category</label>
+            <select id="linkSubject" class="form-control" required>
+              <option value="math">Math</option>
+              <option value="social">Social Studies</option>
+              <option value="ela">Language Arts</option>
+            </select>
           </div>
-          <pre id="xmlSchemaPreview" class="p-4 rounded-2xl bg-slate-900 text-emerald-300 text-xs font-mono overflow-x-auto max-h-64 leading-relaxed"></pre>
-        </div>
 
-        <div class="pt-1 flex flex-wrap items-center justify-between gap-2">
-          <button
-            id="reloadFromServerXmlBtn"
-            type="button"
-            class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors cursor-pointer"
-          >
-            Re-fetch from Repository
-          </button>
-          <button
-            id="modalExportXmlBtn"
-            type="button"
-            class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition-colors cursor-pointer"
-          >
-            Download links.xml
-          </button>
+          <div class="form-group">
+            <label for="linkTitle" class="form-label">Website Name</label>
+            <input
+              id="linkTitle"
+              type="text"
+              class="form-control"
+              maxlength="60"
+              required
+              placeholder="e.g., Desmos Graphing Calculator"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="linkUrl" class="form-label">Website URL</label>
+            <input
+              id="linkUrl"
+              type="text"
+              class="form-control"
+              required
+              placeholder="https://www.desmos.com"
+            />
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="linkDescription" class="form-label">Short Description</label>
+            <textarea
+              id="linkDescription"
+              class="form-control"
+              maxlength="160"
+              required
+              placeholder="What do students use this website for?"
+            ></textarea>
+          </div>
         </div>
+        <div class="modal-footer">
+          <button id="cancelLinkModalBtn" type="button" class="btn btn-secondary">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Website</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="deleteModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal-card" style="max-width: 400px;">
+      <div class="modal-header">
+        <h3 id="deleteModalTitle" class="modal-title">Remove Website?</h3>
+        <button id="closeDeleteModalBtn" type="button" class="icon-btn" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p id="deleteModalText" style="margin: 0; font-size: 0.9rem; color: var(--text-body);">
+          Are you sure you want to remove this website from your launchpad?
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button id="cancelDeleteBtn" type="button" class="btn btn-secondary">Keep It</button>
+        <button id="confirmDeleteBtn" type="button" class="btn btn-danger">Remove</button>
       </div>
     </div>
   </div>
-<!-- ... existing code ... -->
-  <!-- Application State & Logic -->
-  <script id="app-script">
+
+  <!-- View / Copy XML & Standalone Export Modal -->
+  <div id="xmlModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="xmlModalTitle">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3 id="xmlModalTitle" class="modal-title">links.xml &amp; Standalone Export</h3>
+        <button id="closeXmlModalBtn" type="button" class="icon-btn" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p style="margin: 0 0 10px 0; font-size: 0.84rem; color: var(--text-body);">
+          Save this XML as <code>links.xml</code> in the same folder as <code>index.html</code> when hosting on a web server, or download a self-contained <code>index.html</code> with your edits embedded.
+        </p>
+        <textarea id="xmlOutputTextarea" class="xml-viewer" readonly spellcheck="false"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button id="resetDefaultsBtn" type="button" class="btn btn-secondary btn-sm" style="margin-right: auto;">
+          Reset Defaults
+        </button>
+        <button id="copyXmlBtn" type="button" class="btn btn-secondary">Copy XML</button>
+        <button id="modalDownloadXmlBtn" type="button" class="btn btn-secondary">Download links.xml</button>
+        <button id="downloadHtmlBtn" type="button" class="btn btn-primary">Download Standalone index.html</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <span class="toast-dot"></span>
+    <span id="toastMessage">Saved!</span>
+  </div>
+
+  <!-- Application Logic -->
+  <script>
     (function () {
-      // =========================================================================
-      // REPOSITORY CONFIGURATION
-      // Set this relative path to wherever links.xml lives in your repository
-      // (e.g., './links.xml' or './data/links.xml').
-      // =========================================================================
-      const XML_FILE_PATH = './links.xml';
-
-      // Starter XML template used only if user clicks "Download starter links.xml"
-      const STARTER_XML_TEMPLATE = `<?xml version="1.0" encoding="UTF-8"?>
-<launchpad>
-  <section subject="math" label="Math">
-    <link id="math-khan">
-      <title>Khan Academy Math</title>
-      <url>https://www.khanacademy.org/math</url>
-      <description>Free step-by-step math video lessons, practice exercises, and mastery challenges for every grade.</description>
-    </link>
-    <link id="math-ixl">
-      <title>IXL Math</title>
-      <url>https://www.ixl.com/math</url>
-      <description>Interactive math skills practice with instant feedback, explanations, and visual rewards.</description>
-    </link>
-    <link id="math-prodigy">
-      <title>Prodigy Math</title>
-      <url>https://www.prodigygame.com</url>
-      <description>Curriculum-aligned fantasy math adventure game where solving math problems powers spells.</description>
-    </link>
-  </section>
-
-  <section subject="social" label="Social Studies">
-    <link id="social-natgeo">
-      <title>National Geographic Kids</title>
-      <url>https://kids.nationalgeographic.com</url>
-      <description>Explore world geography, countries, ancient civilizations, wildlife, and interactive maps.</description>
-    </link>
-    <link id="social-britannica">
-      <title>Britannica Kids</title>
-      <url>https://kids.britannica.com</url>
-      <description>Safe, kid-friendly encyclopedia articles, biographies, historical timelines, and world atlas tools.</description>
-    </link>
-    <link id="social-pbs">
-      <title>PBS LearningMedia</title>
-      <url>https://www.pbslearningmedia.org/subjects/social-studies/</url>
-      <description>Primary source videos, interactive history lessons, civics activities, and virtual field trips.</description>
-    </link>
-  </section>
-
-  <section subject="ela" label="Language Arts">
-    <link id="ela-epic">
-      <title>Epic! Digital Library</title>
-      <url>https://www.getepic.com</url>
-      <description>Thousands of digital books, audiobooks, and read-to-me stories for independent reading.</description>
-    </link>
-    <link id="ela-readworks">
-      <title>ReadWorks</title>
-      <url>https://www.readworks.org</url>
-      <description>Fiction and nonfiction reading passages paired with comprehension questions and vocabulary.</description>
-    </link>
-    <link id="ela-vocab">
-      <title>Vocabulary.com</title>
-      <url>https://www.vocabulary.com</url>
-      <description>Adaptive word learning games, friendly dictionary definitions, and custom spelling lists.</description>
-    </link>
-  </section>
-</launchpad>`;
-
-      // Subject theme styling tokens
-      const SUBJECT_THEMES = {
-        math: {
-          cardBorder: 'border-blue-100 hover:border-blue-300',
-          iconBg: 'bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white',
-          badgeBg: 'bg-blue-50 text-blue-700',
-          visitBtn: 'text-blue-600 group-hover:text-blue-700',
-        },
-        social: {
-          cardBorder: 'border-emerald-100 hover:border-emerald-300',
-          iconBg: 'bg-emerald-50 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white',
-          badgeBg: 'bg-emerald-50 text-emerald-700',
-          visitBtn: 'text-emerald-600 group-hover:text-emerald-700',
-        },
-        ela: {
-          cardBorder: 'border-amber-100 hover:border-amber-300',
-          iconBg: 'bg-amber-50 text-amber-600 group-hover:bg-amber-500 group-hover:text-white',
-          badgeBg: 'bg-amber-50 text-amber-800',
-          visitBtn: 'text-amber-600 group-hover:text-amber-700',
-        },
-      };
-
-      // Application State (populated directly from XML_FILE_PATH)
+      const STORAGE_KEY = 'student_launchpad_xml_v2';
       let links = [];
       let currentFilter = 'all';
       let searchQuery = '';
       let pendingDeleteId = null;
 
-      // Sync configured XML_FILE_PATH labels in UI
-      document.getElementById('xmlPathLabel').textContent = XML_FILE_PATH;
-      document.getElementById('bannerXmlPath').textContent = XML_FILE_PATH;
-      document.getElementById('footerXmlPath').textContent = XML_FILE_PATH;
-      document.getElementById('modalXmlPath').textContent = XML_FILE_PATH;
+      // DOM Elements
+      const xmlStatusBadge = document.getElementById('xmlStatusBadge');
+      const xmlStatusText = document.getElementById('xmlStatusText');
+      const searchInput = document.getElementById('searchInput');
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+      const emptySearchState = document.getElementById('emptySearchState');
+      const filterPills = document.querySelectorAll('.filter-pill');
 
-      // DOM References
       const grids = {
         math: document.getElementById('grid-math'),
         social: document.getElementById('grid-social'),
@@ -307,17 +1360,6 @@
         ela: document.getElementById('count-ela'),
       };
 
-      const xmlStatusBadge = document.getElementById('xmlStatusBadge');
-      const xmlStatusDot = document.getElementById('xmlStatusDot');
-      const xmlStatusText = document.getElementById('xmlStatusText');
-      const xmlErrorBanner = document.getElementById('xmlErrorBanner');
-      const xmlErrorDetail = document.getElementById('xmlErrorDetail');
-
-      const searchInput = document.getElementById('searchInput');
-      const clearSearchBtn = document.getElementById('clearSearchBtn');
-      const emptySearchState = document.getElementById('emptySearchState');
-      const filterPills = document.querySelectorAll('.filter-pill');
-
       // Modals
       const linkModal = document.getElementById('linkModal');
       const linkModalTitle = document.getElementById('linkModalTitle');
@@ -330,127 +1372,44 @@
 
       const deleteModal = document.getElementById('deleteModal');
       const deleteModalText = document.getElementById('deleteModalText');
-      const xmlGuideModal = document.getElementById('xmlGuideModal');
-      const xmlSchemaPreview = document.getElementById('xmlSchemaPreview');
+      const xmlModal = document.getElementById('xmlModal');
+      const xmlOutputTextarea = document.getElementById('xmlOutputTextarea');
+      const xmlFileInput = document.getElementById('xmlFileInput');
 
-      // Update header status badge showing live repository XML status
-      function setXmlStatus(type, message) {
-        xmlStatusText.textContent = message;
-        if (type === 'connected') {
-          xmlStatusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80';
-          xmlStatusDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-        } else if (type === 'modified') {
-          xmlStatusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200/80';
-          xmlStatusDot.className = 'w-2 h-2 rounded-full bg-indigo-500';
-        } else {
-          xmlStatusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200/80';
-          xmlStatusDot.className = 'w-2 h-2 rounded-full bg-amber-500';
-        }
-      }
-
-      // Toast helper
+      // Toast Notification Helper
       let toastTimer = null;
-      function showToast(message) {
+      function showToast(msg) {
         const toast = document.getElementById('toast');
-        const toastMessage = document.getElementById('toastMessage');
-        toastMessage.textContent = message;
-        toast.classList.remove('translate-y-4', 'opacity-0');
-        toast.classList.add('translate-y-0', 'opacity-100');
+        document.getElementById('toastMessage').textContent = msg;
+        toast.classList.add('show');
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => {
-          toast.classList.add('translate-y-4', 'opacity-0');
-          toast.classList.remove('translate-y-0', 'opacity-100');
+          toast.classList.remove('show');
         }, 2800);
       }
 
-      // Parse XML string into structured link objects using DOMParser
-      function parseXmlToLinks(xmlText) {
-        const parser = new DOMParser();
-        const xmlDoc = parser.parseFromString(xmlText, 'application/xml');
-        const parserError = xmlDoc.querySelector('parsererror');
-        if (parserError) {
-          throw new Error('Invalid XML syntax in ' + XML_FILE_PATH);
-        }
-
-        const validSubjects = ['math', 'social', 'ela'];
-        const parsedLinks = [];
-
-        // Support both <section subject="math"><link>...</link></section> and flat <link subject="math">...</link>
-        const sectionNodes = xmlDoc.querySelectorAll('section');
-        if (sectionNodes.length > 0) {
-          sectionNodes.forEach((secNode) => {
-            const rawSubject = (secNode.getAttribute('subject') || secNode.getAttribute('id') || '').trim().toLowerCase();
-            if (!validSubjects.includes(rawSubject)) return;
-
-            secNode.querySelectorAll('link').forEach((linkNode, idx) => {
-              const title = (linkNode.querySelector('title')?.textContent || linkNode.getAttribute('title') || '').trim();
-              const url = (linkNode.querySelector('url')?.textContent || linkNode.getAttribute('url') || '').trim();
-              const description = (linkNode.querySelector('description')?.textContent || '').trim();
-
-              if (title && url) {
-                parsedLinks.push({
-                  id: linkNode.getAttribute('id') || `${rawSubject}-${idx + 1}`,
-                  subject: rawSubject,
-                  title,
-                  url: normalizeUrl(url),
-                  description: description || 'School learning website.',
-                });
-              }
-            });
-          });
-        } else {
-          xmlDoc.querySelectorAll('link').forEach((linkNode, idx) => {
-            const rawSubject = (linkNode.getAttribute('subject') || linkNode.querySelector('subject')?.textContent || '').trim().toLowerCase();
-            const title = (linkNode.querySelector('title')?.textContent || linkNode.getAttribute('title') || '').trim();
-            const url = (linkNode.querySelector('url')?.textContent || linkNode.getAttribute('url') || '').trim();
-            const description = (linkNode.querySelector('description')?.textContent || '').trim();
-
-            if (validSubjects.includes(rawSubject) && title && url) {
-              parsedLinks.push({
-                id: linkNode.getAttribute('id') || `${rawSubject}-${idx + 1}`,
-                subject: rawSubject,
-                title,
-                url: normalizeUrl(url),
-                description: description || 'School learning website.',
-              });
-            }
-          });
-        }
-
-        return parsedLinks;
+      // Status Badge Updater
+      function setStatus(isLive, text) {
+        xmlStatusBadge.className = 'status-badge ' + (isLive ? 'status-live' : 'status-local');
+        xmlStatusText.textContent = text;
       }
 
-      // Serialize current links array into clean, human-readable XML
-      function serializeLinksToXml(linkList) {
-        const subjectOrder = [
-          { key: 'math', label: 'Math' },
-          { key: 'social', label: 'Social Studies' },
-          { key: 'ela', label: 'Language Arts' },
-        ];
-
-        const lines = [
-          '<?xml version="1.0" encoding="UTF-8"?>',
-          '<launchpad>',
-        ];
-
-        subjectOrder.forEach(({ key, label }) => {
-          lines.push(`  <section subject="${key}" label="${escapeXml(label)}">`);
-          const items = linkList.filter((l) => l.subject === key);
-          items.forEach((item) => {
-            lines.push(`    <link id="${escapeXml(item.id)}">`);
-            lines.push(`      <title>${escapeXml(item.title)}</title>`);
-            lines.push(`      <url>${escapeXml(item.url)}</url>`);
-            lines.push(`      <description>${escapeXml(item.description)}</description>`);
-            lines.push('    </link>');
-          });
-          lines.push('  </section>');
-        });
-
-        lines.push('</launchpad>');
-        return lines.join('\n');
+      // URL Normalization & Hostname Extraction
+      function normalizeUrl(raw) {
+        const trimmed = (raw || '').trim();
+        if (!trimmed) return 'https://example.com';
+        return /^https?:\/\//i.test(trimmed) ? trimmed : 'https://' + trimmed;
       }
 
-      // Escape special XML characters
+      function getHostname(url) {
+        try {
+          return new URL(url).hostname.replace(/^www\./, '');
+        } catch (e) {
+          return url;
+        }
+      }
+
+      // XML Escaping & Unescaping
       function escapeXml(str) {
         return String(str)
           .replace(/&/g, '&amp;')
@@ -460,173 +1419,505 @@
           .replace(/'/g, '&apos;');
       }
 
-      // Format timestamp for status badge
-      function formatTimeNow() {
-        return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
       }
 
-      // Fetch ./links.xml directly from the repository as single source of truth
-      async function loadRepositoryXml(notify = false) {
-        setXmlStatus('fallback', `Fetching ${XML_FILE_PATH}...`);
-        try {
-          const response = await fetch(XML_FILE_PATH, { cache: 'no-store' });
-          if (!response.ok) {
-            throw new Error(`HTTP ${response.status} (${response.statusText || 'Not Found'})`);
+      // Parse XML string into link objects
+      function parseXmlString(xmlText) {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(xmlText, 'application/xml');
+        const parserError = doc.querySelector('parsererror');
+        if (parserError) {
+          throw new Error('Invalid XML syntax');
+        }
+
+        const validSubjects = ['math', 'social', 'ela'];
+        const nodes = Array.from(doc.querySelectorAll('launchpad > link, link'));
+        const parsedLinks = [];
+
+        nodes.forEach((node, idx) => {
+          const subjectAttr = (node.getAttribute('subject') || '').trim().toLowerCase();
+          const subjectTag = (node.querySelector('subject')?.textContent || '').trim().toLowerCase();
+          const subject = validSubjects.includes(subjectAttr)
+            ? subjectAttr
+            : validSubjects.includes(subjectTag)
+            ? subjectTag
+            : 'math';
+
+          const title = (node.querySelector('title')?.textContent || '').trim();
+          const rawUrl = (node.querySelector('url')?.textContent || '').trim();
+          const description = (node.querySelector('description')?.textContent || '').trim();
+          const id = (node.getAttribute('id') || '').trim() || `link-${idx}-${Date.now()}`;
+
+          if (title && rawUrl) {
+            parsedLinks.push({
+              id,
+              subject,
+              title,
+              url: normalizeUrl(rawUrl),
+              description: description || 'Educational school website.',
+            });
           }
-          const xmlText = await response.text();
-          links = parseXmlToLinks(xmlText);
-          xmlErrorBanner.classList.add('hidden');
-          setXmlStatus('connected', `Connected: ${XML_FILE_PATH} (${formatTimeNow()})`);
-          renderDashboard();
-          if (notify) {
-            showToast(`Reloaded ${links.length} links from ${XML_FILE_PATH}`);
+        });
+
+        if (parsedLinks.length === 0) {
+          throw new Error('No <link> entries found in XML');
+        }
+
+        return parsedLinks;
+      }
+
+      // Serialize current links array back to clean XML
+      function serializeToXml(linkList) {
+        const lines = ['<?xml version="1.0" encoding="UTF-8"?>', '<launchpad>'];
+        linkList.forEach((item) => {
+          lines.push(`  <link id="${escapeXml(item.id)}" subject="${escapeXml(item.subject)}">`);
+          lines.push(`    <title>${escapeXml(item.title)}</title>`);
+          lines.push(`    <url>${escapeXml(item.url)}</url>`);
+          lines.push(`    <description>${escapeXml(item.description)}</description>`);
+          lines.push('  </link>');
+        });
+        lines.push('</launchpad>');
+        return lines.join('\n');
+      }
+
+      // Save current state to localStorage
+      function persistToLocalStorage() {
+        try {
+          localStorage.setItem(STORAGE_KEY, serializeToXml(links));
+        } catch (err) {
+          console.warn('Could not write to localStorage:', err);
+        }
+      }
+
+      // Load embedded XML fallback from <script id="default-links-xml">
+      function loadEmbeddedXml() {
+        const embeddedEl = document.getElementById('default-links-xml');
+        const rawXml = embeddedEl ? embeddedEl.textContent.trim() : '';
+        return parseXmlString(rawXml);
+      }
+
+      // Resilient Initialization: Try ./links.xml first, gracefully fall back to localStorage or embedded XML
+      async function initializeData(forceRemoteFetch = false) {
+        // 1. Try fetching ./links.xml if served over http/https (or if user clicked Reload XML)
+        const isFileProtocol = window.location.protocol === 'file:';
+
+        if (!isFileProtocol || forceRemoteFetch) {
+          try {
+            const response = await fetch('./links.xml', { cache: 'no-store' });
+            if (!response.ok) {
+              throw new Error(`HTTP ${response.status}`);
+            }
+            const xmlText = await response.text();
+            links = parseXmlString(xmlText);
+            persistToLocalStorage();
+            setStatus(true, 'Loaded from ./links.xml');
+            renderDashboard();
+            if (forceRemoteFetch) showToast('Reloaded from ./links.xml');
+            return;
+          } catch (err) {
+            // Expected when running over file:// or when links.xml is not yet uploaded
+            if (forceRemoteFetch) {
+              showToast('Could not fetch ./links.xml — using local/embedded links');
+            }
+          }
+        }
+
+        // 2. Fallback to saved localStorage edits if available
+        try {
+          const cachedXml = localStorage.getItem(STORAGE_KEY);
+          if (cachedXml) {
+            links = parseXmlString(cachedXml);
+            setStatus(false, 'Local / Embedded Mode — save links.xml alongside index.html when hosting');
+            renderDashboard();
+            return;
           }
         } catch (err) {
-          links = [];
-          renderDashboard();
-          xmlErrorBanner.classList.remove('hidden');
+          console.warn('Cached XML parse error, falling back to embedded XML:', err);
+        }
 
-          if (window.location.protocol === 'file:') {
-            xmlErrorDetail.innerHTML = `Your browser blocked fetching <code class="font-mono bg-amber-100/80 px-1 rounded">${XML_FILE_PATH}</code> over <code class="font-mono bg-amber-100/80 px-1 rounded">file://</code>. Commit <strong>links.xml</strong> alongside <strong>index.html</strong> in your repository and open via GitHub Pages, Vercel, or a local HTTP server.`;
+        // 3. Final guaranteed fallback: Embedded XML inside index.html
+        links = loadEmbeddedXml();
+        setStatus(false, 'Local / Embedded Mode — save links.xml alongside index.html when hosting');
+        renderDashboard();
+      }
+
+      // Render Subject Grids
+      function renderDashboard() {
+        const query = searchQuery.trim().toLowerCase();
+        let totalVisibleCards = 0;
+
+        ['math', 'social', 'ela'].forEach((subject) => {
+          const grid = grids[subject];
+          const section = sections[subject];
+          const countEl = counts[subject];
+
+          const subjectLinks = links.filter((l) => l.subject === subject);
+          const filtered = subjectLinks.filter((l) => {
+            if (!query) return true;
+            return (
+              l.title.toLowerCase().includes(query) ||
+              l.description.toLowerCase().includes(query) ||
+              l.url.toLowerCase().includes(query)
+            );
+          });
+
+          countEl.textContent = filtered.length;
+
+          const matchesFilter = currentFilter === 'all' || currentFilter === subject;
+          const visibleInSearch = filtered.length > 0 || !query;
+
+          if (matchesFilter && visibleInSearch) {
+            section.classList.remove('hidden');
+            totalVisibleCards += filtered.length;
           } else {
-            xmlErrorDetail.innerHTML = `Could not fetch <code class="font-mono bg-amber-100/80 px-1 rounded">${XML_FILE_PATH}</code> (${escapeHtml(err.message)}). Commit <strong>links.xml</strong> in the same folder as <strong>index.html</strong> in your repository, then click <strong>Retry</strong>.`;
+            section.classList.add('hidden');
           }
 
-          setXmlStatus('fallback', `Missing or unreachable: ${XML_FILE_PATH}`);
+          grid.innerHTML = '';
+
+          if (filtered.length === 0) {
+            grid.innerHTML = `
+              <div class="empty-section">
+                <div>No websites in this section yet.</div>
+                <button type="button" class="btn btn-secondary btn-sm" style="margin-top: 10px;" data-quick-add="${subject}">
+                  + Add Website Here
+                </button>
+              </div>
+            `;
+            return;
+          }
+
+          filtered.forEach((item) => {
+            const hostname = getHostname(item.url);
+            const faviconUrl = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(hostname)}&sz=64`;
+            const monogram = (item.title.trim()[0] || '?').toUpperCase();
+
+            const card = document.createElement('article');
+            card.className = 'link-card';
+            card.innerHTML = `
+              <div>
+                <div class="card-header">
+                  <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="card-link-main">
+                    <div class="site-avatar">
+                      <img
+                        src="${faviconUrl}"
+                        alt=""
+                        class="site-favicon"
+                        onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                      />
+                      <span class="site-monogram" style="display: none;">${escapeHtml(monogram)}</span>
+                    </div>
+                    <div class="site-meta">
+                      <h3 class="site-title">${escapeHtml(item.title)}</h3>
+                      <p class="site-host">${escapeHtml(hostname)}</p>
+                    </div>
+                  </a>
+                  <div class="card-actions">
+                    <button type="button" class="icon-btn" data-edit-id="${escapeHtml(item.id)}" title="Edit website" aria-label="Edit ${escapeHtml(item.title)}">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                      </svg>
+                    </button>
+                    <button type="button" class="icon-btn delete" data-delete-id="${escapeHtml(item.id)}" title="Remove website" aria-label="Remove ${escapeHtml(item.title)}">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+                <p class="card-desc">${escapeHtml(item.description)}</p>
+              </div>
+              <div class="card-footer">
+                <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="open-link">
+                  <span>Open Website</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                    <polyline points="15 3 21 3 21 9"></polyline>
+                    <line x1="10" y1="14" x2="21" y2="3"></line>
+                  </svg>
+                </a>
+              </div>
+            `;
+            grid.appendChild(card);
+          });
+        });
+
+        if (query && totalVisibleCards === 0) {
+          emptySearchState.classList.remove('hidden');
+        } else {
+          emptySearchState.classList.add('hidden');
         }
       }
 
-      // Helper to trigger browser download of an XML string
-      function triggerXmlDownload(xmlString, filename = 'links.xml') {
-        try {
-          const blob = new Blob([xmlString], { type: 'application/xml;charset=utf-8' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = filename;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          URL.revokeObjectURL(url);
-          showToast(`Downloaded ${filename}! Commit it to your repository.`);
-        } catch (err) {
-          console.error('Failed to download XML:', err);
-          showToast(`Could not generate ${filename}.`);
+      // Open Add / Edit Modal
+      function openLinkModal(mode, defaultSubject = 'math', item = null) {
+        if (mode === 'edit' && item) {
+          linkModalTitle.textContent = 'Edit School Website';
+          editLinkIdInput.value = item.id;
+          linkSubjectInput.value = item.subject;
+          linkTitleInput.value = item.title;
+          linkUrlInput.value = item.url;
+          linkDescriptionInput.value = item.description;
+        } else {
+          linkModalTitle.textContent = 'Add School Website';
+          editLinkIdInput.value = '';
+          linkSubjectInput.value = defaultSubject;
+          linkTitleInput.value = '';
+          linkUrlInput.value = '';
+          linkDescriptionInput.value = '';
         }
+        linkModal.classList.remove('hidden');
+        setTimeout(() => linkTitleInput.focus(), 40);
       }
 
-      // Download updated links.xml reflecting current UI state
-      function downloadLinksXml() {
-        const xmlContent = links.length > 0 ? serializeLinksToXml(links) : STARTER_XML_TEMPLATE;
-        triggerXmlDownload(xmlContent, 'links.xml');
+      function closeLinkModal() {
+        linkModal.classList.add('hidden');
       }
 
-      // Normalize URLs so links always open reliably
-      function normalizeUrl(rawUrl) {
-        const trimmed = rawUrl.trim();
-        if (!trimmed) return 'https://example.com';
-        if (/^https?:\/\//i.test(trimmed)) {
-          return trimmed;
-        }
-        return 'https://' + trimmed;
-      }
-// ... existing code ...
+      // Form Submit Handler
+      linkForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = editLinkIdInput.value;
+        const subject = linkSubjectInput.value;
+        const title = linkTitleInput.value.trim();
+        const url = normalizeUrl(linkUrlInput.value);
+        const description = linkDescriptionInput.value.trim();
+
+        if (!title || !url || !description) return;
+
         if (id) {
-          // Update existing link in preview
-          const idx = links.findIndex((item) => item.id === id);
+          const idx = links.findIndex((l) => l.id === id);
           if (idx !== -1) {
             links[idx] = { id, subject, title, url, description };
-            showToast(`Updated "${title}" — download links.xml to commit`);
+            showToast(`Updated "${title}"`);
           }
         } else {
-          // Create new link in preview
-          const newLink = {
-            id: `${subject}-${Date.now()}`,
+          links.push({
+            id: 'site-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
             subject,
             title,
             url,
             description,
-          };
-          links.push(newLink);
-          showToast(`Added "${title}" — download links.xml to commit`);
+          });
+          showToast(`Added "${title}"`);
         }
 
-        xmlErrorBanner.classList.add('hidden');
-        setXmlStatus('modified', 'Preview modified — Download links.xml to commit');
+        persistToLocalStorage();
         renderDashboard();
         closeLinkModal();
       });
-// ... existing code ...
-      document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
-        if (pendingDeleteId) {
-          const removed = links.find((l) => l.id === pendingDeleteId);
-          links = links.filter((l) => l.id !== pendingDeleteId);
-          setXmlStatus('modified', 'Preview modified — Download links.xml to commit');
-          renderDashboard();
-          if (removed) showToast(`Removed "${removed.title}" — download links.xml to commit`);
+
+      // Delegated Clicks inside Sections (Edit, Delete, Quick-Add)
+      document.getElementById('sectionsContainer').addEventListener('click', (e) => {
+        const editBtn = e.target.closest('[data-edit-id]');
+        if (editBtn) {
+          const item = links.find((l) => l.id === editBtn.getAttribute('data-edit-id'));
+          if (item) openLinkModal('edit', item.subject, item);
+          return;
         }
+
+        const deleteBtn = e.target.closest('[data-delete-id]');
+        if (deleteBtn) {
+          const item = links.find((l) => l.id === deleteBtn.getAttribute('data-delete-id'));
+          if (item) {
+            pendingDeleteId = item.id;
+            deleteModalText.textContent = `Are you sure you want to remove "${item.title}" from your launchpad?`;
+            deleteModal.classList.remove('hidden');
+          }
+          return;
+        }
+
+        const quickAddBtn = e.target.closest('[data-quick-add]');
+        if (quickAddBtn) {
+          openLinkModal('add', quickAddBtn.getAttribute('data-quick-add'));
+        }
+      });
+
+      // Delete Modal Controls
+      function closeDeleteModal() {
         pendingDeleteId = null;
         deleteModal.classList.add('hidden');
+      }
+
+      document.getElementById('closeDeleteModalBtn').addEventListener('click', closeDeleteModal);
+      document.getElementById('cancelDeleteBtn').addEventListener('click', closeDeleteModal);
+      document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
+        if (pendingDeleteId) {
+          const target = links.find((l) => l.id === pendingDeleteId);
+          links = links.filter((l) => l.id !== pendingDeleteId);
+          persistToLocalStorage();
+          renderDashboard();
+          if (target) showToast(`Removed "${target.title}"`);
+        }
+        closeDeleteModal();
       });
-// ... existing code ...
-      // Reload XML from repository on demand
+
+      // Top Toolbar Buttons
+      document.getElementById('addWebsiteBtn').addEventListener('click', () => {
+        openLinkModal('add', currentFilter !== 'all' ? currentFilter : 'math');
+      });
+      document.getElementById('closeLinkModalBtn').addEventListener('click', closeLinkModal);
+      document.getElementById('cancelLinkModalBtn').addEventListener('click', closeLinkModal);
+
       document.getElementById('reloadXmlBtn').addEventListener('click', () => {
-        loadRepositoryXml(true);
+        initializeData(true);
       });
 
-      document.getElementById('bannerRetryBtn').addEventListener('click', () => {
-        loadRepositoryXml(true);
+      // Import local links.xml via File Picker (works over file:// with zero CORS errors)
+      document.getElementById('importXmlBtn').addEventListener('click', () => {
+        xmlFileInput.value = '';
+        xmlFileInput.click();
       });
 
-      // Download starter links.xml template from setup banner
-      document.getElementById('downloadStarterXmlBtn').addEventListener('click', () => {
-        triggerXmlDownload(STARTER_XML_TEMPLATE, 'links.xml');
+      xmlFileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const imported = parseXmlString(ev.target.result);
+            links = imported;
+            persistToLocalStorage();
+            setStatus(true, `Imported ${file.name} (${links.length} links)`);
+            renderDashboard();
+            showToast(`Loaded ${links.length} links from ${file.name}`);
+          } catch (err) {
+            showToast('Could not parse XML file. Please check format.');
+          }
+        };
+        reader.readAsText(file);
       });
 
-      // Download updated links.xml buttons
-      document.getElementById('exportXmlBtn').addEventListener('click', downloadLinksXml);
-      document.getElementById('modalExportXmlBtn').addEventListener('click', downloadLinksXml);
+      // Download links.xml
+      function triggerXmlDownload() {
+        const xmlContent = serializeToXml(links);
+        const blob = new Blob([xmlContent], { type: 'application/xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'links.xml';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Downloaded links.xml!');
+      }
 
-      // XML Preview & Copy Modal Controls
-      document.getElementById('openXmlGuideBtn').addEventListener('click', () => {
-        xmlSchemaPreview.textContent = links.length > 0 ? serializeLinksToXml(links) : STARTER_XML_TEMPLATE;
-        xmlGuideModal.classList.remove('hidden');
+      document.getElementById('downloadXmlBtn').addEventListener('click', triggerXmlDownload);
+      document.getElementById('modalDownloadXmlBtn').addEventListener('click', triggerXmlDownload);
+
+      // View / Copy XML Modal
+      document.getElementById('viewXmlBtn').addEventListener('click', () => {
+        xmlOutputTextarea.value = serializeToXml(links);
+        xmlModal.classList.remove('hidden');
       });
 
-      document.getElementById('closeXmlGuideModalBtn').addEventListener('click', () => {
-        xmlGuideModal.classList.add('hidden');
+      document.getElementById('closeXmlModalBtn').addEventListener('click', () => {
+        xmlModal.classList.add('hidden');
       });
 
-      document.getElementById('reloadFromServerXmlBtn').addEventListener('click', () => {
-        xmlGuideModal.classList.add('hidden');
-        loadRepositoryXml(true);
-      });
-
-      // Copy XML Preview to Clipboard
-      document.getElementById('copyXmlSchemaBtn').addEventListener('click', () => {
-        const xmlString = links.length > 0 ? serializeLinksToXml(links) : STARTER_XML_TEMPLATE;
-        const tempTextarea = document.createElement('textarea');
-        tempTextarea.value = xmlString;
-        tempTextarea.style.position = 'fixed';
-        tempTextarea.style.opacity = '0';
-        document.body.appendChild(tempTextarea);
-        tempTextarea.select();
+      document.getElementById('copyXmlBtn').addEventListener('click', () => {
+        xmlOutputTextarea.select();
         try {
           document.execCommand('copy');
-          showToast('Copied links.xml content to clipboard!');
+          showToast('Copied links.xml to clipboard!');
         } catch (err) {
-          console.error('Copy failed:', err);
-          showToast('Failed to copy XML.');
+          showToast('Could not copy XML.');
         }
-        document.body.removeChild(tempTextarea);
+      });
+
+      // Download Standalone index.html with current links baked into embedded XML
+      document.getElementById('downloadHtmlBtn').addEventListener('click', () => {
+        try {
+          const clone = document.documentElement.cloneNode(true);
+          clone.querySelector('#linkModal')?.classList.add('hidden');
+          clone.querySelector('#deleteModal')?.classList.add('hidden');
+          clone.querySelector('#xmlModal')?.classList.add('hidden');
+          const searchEl = clone.querySelector('#searchInput');
+          if (searchEl) searchEl.setAttribute('value', '');
+
+          const embeddedEl = clone.querySelector('#default-links-xml');
+          if (embeddedEl) {
+            embeddedEl.textContent = '\n' + serializeToXml(links) + '\n  ';
+          }
+
+          const htmlDoc = '<!DOCTYPE html>\n' + clone.outerHTML;
+          const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'index.html';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('Downloaded standalone index.html!');
+        } catch (err) {
+          showToast('Failed to export HTML.');
+        }
+      });
+
+      // Reset to Embedded Default Links
+      document.getElementById('resetDefaultsBtn').addEventListener('click', () => {
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (e) {}
+        links = loadEmbeddedXml();
+        xmlOutputTextarea.value = serializeToXml(links);
+        setStatus(false, 'Local / Embedded Mode — save links.xml alongside index.html when hosting');
+        renderDashboard();
+        showToast('Restored default school links');
+      });
+
+      // Search & Filter Pills
+      searchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        clearSearchBtn.classList.toggle('hidden', !searchQuery);
+        renderDashboard();
+      });
+
+      clearSearchBtn.addEventListener('click', () => {
+        searchQuery = '';
+        searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+        renderDashboard();
+        searchInput.focus();
+      });
+
+      function setActiveFilter(filter) {
+        currentFilter = filter;
+        filterPills.forEach((pill) => {
+          pill.classList.toggle('active', pill.getAttribute('data-filter') === filter);
+        });
+        renderDashboard();
+      }
+
+      filterPills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          setActiveFilter(pill.getAttribute('data-filter'));
+        });
+      });
+
+      document.getElementById('resetFiltersBtn').addEventListener('click', () => {
+        searchQuery = '';
+        searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+        setActiveFilter('all');
       });
 
       // Close modals on backdrop click or Escape key
-      [linkModal, deleteModal, xmlGuideModal].forEach((modal) => {
+      [linkModal, deleteModal, xmlModal].forEach((modal) => {
         modal.addEventListener('click', (e) => {
-          if (e.target === modal) {
-            modal.classList.add('hidden');
-          }
+          if (e.target === modal) modal.classList.add('hidden');
         });
       });
 
@@ -634,12 +1925,12 @@
         if (e.key === 'Escape') {
           linkModal.classList.add('hidden');
           deleteModal.classList.add('hidden');
-          xmlGuideModal.classList.add('hidden');
+          xmlModal.classList.add('hidden');
         }
       });
 
-      // Fetch ./links.xml directly from the repository on startup
-      loadRepositoryXml(false);
+      // Boot Launchpad
+      initializeData(false);
     })();
   </script>
 </body>
