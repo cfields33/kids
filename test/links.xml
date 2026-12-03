@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<launchpad>
+  <subject id="math" name="Math">
+    <link>
+      <title>Khan Academy</title>
+      <url>https://www.khanacademy.org/math</url>
+      <description>Free interactive math lessons, practice exercises, and instructional videos.</description>
+    </link>
+    <link>
+      <title>IXL Math</title>
+      <url>https://www.ixl.com/math</url>
+      <description>Adaptive math skill practice organized by grade level and topic.</description>
+    </link>
+    <link>
+      <title>Prodigy Math</title>
+      <url>https://www.prodigygame.com</url>
+      <description>Game-based math platform covering elementary and middle school standards.</description>
+    </link>
+  </subject>
+
+  <subject id="language-arts" name="Language Arts">
+    <link>
+      <title>Epic!</title>
+      <url>https://www.getepic.com</url>
+      <description>Digital reading library with thousands of children's books and audiobooks.</description>
+    </link>
+    <link>
+      <title>ReadWorks</title>
+      <url>https://www.readworks.org</url>
+      <description>Reading comprehension passages and vocabulary activities for K-12.</description>
+    </link>
+    <link>
+      <title>Vocabulary.com</title>
+      <url>https://www.vocabulary.com</url>
+      <description>Interactive word-learning games and dictionary definitions.</description>
+    </link>
+  </subject>
+
+  <subject id="social-studies" name="Social Studies">
+    <link>
+      <title>National Geographic Kids</title>
+      <url>https://kids.nationalgeographic.com</url>
+      <description>Geography, world cultures, history, and science articles for students.</description>
+    </link>
+  </subject>
+</launchpad>
