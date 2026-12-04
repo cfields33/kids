@@ -48,6 +48,11 @@
 
   <subject id="social-studies" name="Social Studies">
     <link>
+      <title>US States Map Quiz</title>
+      <url>https://cfields33.github.io/kids/us_states_geography_quiz.html</url>
+      <description>US States Map Quiz</description>
+    </link>
+    <link>
       <title>Southeast States Map</title>
       <url>https://cfields33.github.io/kids/ss_se_states.html</url>
       <description>Game to learn southeastern states in USA</description>
